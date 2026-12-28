@@ -1,15 +1,18 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>JPEG | 承吾之志 战至顶峰</title><meta name="author" content="Astronomia001"><meta name="copyright" content="Astronomia001"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="一道题的引入  你知道一张JPEG图片是怎样炼成的吗？ 灰度图像，8x8分块，DCT变化，接下来应该是？ 将flag{}替换为NSSCTF{}后提交 hint：https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1H2421F7sg&#x2F;  -题目名称：JPEG是怎样炼成的- -题目来源：GHCTF 2024-">
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>JPEG | 承吾之志 战至顶峰</title><meta name="author" content="Astronomia001"><meta name="copyright" content="Astronomia001"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="一道题的引入  你知道一张JPEG图片是怎样炼成的吗？ 灰度图像，8x8分块，DCT变化，接下来应该是？ 将flag{}替换为NSSCTF{}后提交 hint：https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1H2421F7sg&#x2F; -题目名称：JPEG是怎样炼成的- -题目来源：GHCTF 2024-  这道题的提示没有指向某个现成工具，而是直接指向了 JPEG 的生成过程：颜色">
 <meta property="og:type" content="article">
 <meta property="og:title" content="JPEG">
 <meta property="og:url" content="http://astronomia001.github.io/2024/07/01/JPEG/index.html">
 <meta property="og:site_name" content="承吾之志 战至顶峰">
-<meta property="og:description" content="一道题的引入  你知道一张JPEG图片是怎样炼成的吗？ 灰度图像，8x8分块，DCT变化，接下来应该是？ 将flag{}替换为NSSCTF{}后提交 hint：https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1H2421F7sg&#x2F;  -题目名称：JPEG是怎样炼成的- -题目来源：GHCTF 2024-">
+<meta property="og:description" content="一道题的引入  你知道一张JPEG图片是怎样炼成的吗？ 灰度图像，8x8分块，DCT变化，接下来应该是？ 将flag{}替换为NSSCTF{}后提交 hint：https:&#x2F;&#x2F;www.bilibili.com&#x2F;video&#x2F;BV1H2421F7sg&#x2F; -题目名称：JPEG是怎样炼成的- -题目来源：GHCTF 2024-  这道题的提示没有指向某个现成工具，而是直接指向了 JPEG 的生成过程：颜色">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="http://astronomia001.github.io/img/konami2026ending.jpg">
 <meta property="article:published_time" content="2024-07-01T04:24:57.000Z">
-<meta property="article:modified_time" content="2024-07-03T03:22:56.000Z">
+<meta property="article:modified_time" content="2026-12-28T04:43:23.775Z">
 <meta property="article:author" content="Astronomia001">
 <meta property="article:tag" content="CTF">
+<meta property="article:tag" content="Misc">
+<meta property="article:tag" content="JPEG">
+<meta property="article:tag" content="图片隐写">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="http://astronomia001.github.io/img/konami2026ending.jpg"><script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -18,7 +21,7 @@
   "url": "http://astronomia001.github.io/2024/07/01/JPEG/",
   "image": "http://astronomia001.github.io/img/konami2026ending.jpg",
   "datePublished": "2024-07-01T04:24:57.000Z",
-  "dateModified": "2024-07-03T03:22:56.000Z",
+  "dateModified": "2026-12-28T04:43:23.775Z",
   "author": [
     {
       "@type": "Person",
@@ -157,19 +160,909 @@
 }</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
   title: 'JPEG',
   isHighlightShrink: false,
-  isToc: false,
+  isToc: true,
   pageType: 'post'
 }</script><!-- hexo injector head_end start -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css">
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/hexo-math@4.0.0/dist/style.css">
-<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link href="https://cdn.bootcss.com/KaTeX/0.11.1/katex.min.css" rel="stylesheet" /></head><body><div class="bg-animation" id="web_bg" style="background-image: url(https://i.loli.net/2019/09/09/5oDRkWVKctx2b6A.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">26</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">3</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/top_img.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/konami.png" alt="Logo"><span class="site-name">承吾之志 战至顶峰</span></a><a class="nav-page-title" href="/"><span class="site-name">JPEG</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">JPEG</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2024-07-01T04:24:57.000Z" title="发表于 2024-07-01 12:24:57">2024-07-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2024-07-03T03:22:56.000Z" title="更新于 2024-07-03 11:22:56">2024-07-03</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/CTF-study/">CTF study</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p><strong>一道题的引入</strong></p>
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"><link href="https://cdn.bootcss.com/KaTeX/0.11.1/katex.min.css" rel="stylesheet" /></head><body><div class="bg-animation" id="web_bg" style="background-image: url(https://i.loli.net/2019/09/09/5oDRkWVKctx2b6A.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/top_img.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/konami.png" alt="Logo"><span class="site-name">承吾之志 战至顶峰</span></a><a class="nav-page-title" href="/"><span class="site-name">JPEG</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fa fa-heartbeat"></i><span> 清单</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/music/"><i class="fa-fw fas fa-music"></i><span> 音乐</span></a></li><li><a class="site-page child" href="/movies/"><i class="fa-fw fas fa-video"></i><span> 电影</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">JPEG</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2024-07-01T04:24:57.000Z" title="发表于 2024-07-01 12:24:57">2024-07-01</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-28T04:43:23.775Z" title="更新于 2026-12-28 12:43:23">2026-12-28</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/CTF-study/">CTF study</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p><strong>一道题的引入</strong></p>
 <blockquote>
 <p>你知道一张JPEG图片是怎样炼成的吗？<br>
 灰度图像，8x8分块，DCT变化，接下来应该是？<br>
 将flag{}替换为NSSCTF{}后提交<br>
 hint：<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1H2421F7sg/">https://www.bilibili.com/video/BV1H2421F7sg/</a></p>
-</blockquote>
 <p><em>-题目名称：JPEG是怎样炼成的-</em><br>
 <em>-题目来源：GHCTF 2024-</em></p>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Astronomia001.github.io">Astronomia001</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://astronomia001.github.io/2024/07/01/JPEG/">http://astronomia001.github.io/2024/07/01/JPEG/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Astronomia001.github.io" target="_blank">承吾之志 战至顶峰</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/CTF/">CTF</a></div><div class="post-share"><div class="social-share" data-image="/img/konami2026ending.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2024/07/03/python%E5%AD%A6%E4%B9%A0%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="python学习（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">python学习（更新中）</div></div><div class="info-2"><div class="info-item-1">第一部分 python基础 数据类型和变量  整数 浮点数 布尔值：True、False  布尔值可以用and、or、not运算   空值：None（特殊值，不是0） 字符串  以单引号’或双引号&quot;括起来的任意文本，比如’abc’，&quot;xyz&quot;等等 转义字符？  是什么 为什么要转义字符？ ‘’‘print(‘I’m ok.’)’’’ ‘’‘print(’\\t\’)’’’   多行字符  ‘’‘print(’’‘hello,\nworld’’’)’’’   r  ‘’‘print(r’’‘hello,\nworld’’’) ‘’'的区别      1.print函数 1.0使用方式： 把要输出的内容放在()内。 例如： 1print(90) # 输出的是数字 12a=50print(a) # 输出的是变量的值 123a=1b=3print(a+b) # 输出的是运算结果 12print(&#x27;没有网络安全，就没有国家安全&#x27;) # 输出的是字符串# 需要注意的是，字符串还可以放在&#x27;&#x27;&#x27;与&#x27;&#x2...</div></div></div></a><a class="pagination-related" href="/2024/06/30/PHP%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="PHP反序列化（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">PHP反序列化（更新中）</div></div><div class="info-2"><div class="info-item-1">前言 在PHP中，序列化和反序列化是两种常用的处理对象的方法。序列化是将对象转换成一个可以存储或传输的字符串的过程，而反序列化则是将这个字符串转换回原始对象的过程。 以下是在PHP中进行反序列化的基本步骤：  序列化对象 首先，你需要有一个已经被序列化的对象。在PHP中，你可以使用serialize()函数来序列化一个对象。  123456class MyClass &#123;    public $var1 = &#x27;value1&#x27;;    public $var2 = &#x27;value2&#x27;;&#125;$obj = new MyClass();$serializedObj = serialize($obj);   存储序列化字符串 序列化后的字符串可以存储在文件、数据库或通过HTTP请求发送。   反序列化对象 当你需要使用这个对象时，可以使用unserialize()函数来反序列化字符串。   1$unserializedObj = unserialize($serializedObj); 现在$unserializedObj是一个MyCl...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2024/08/23/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" title="漏洞扫描"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-23</div><div class="info-item-2">漏洞扫描</div></div><div class="info-2"><div class="info-item-1">前言 漏洞扫描是一种自动化的网络安全评估方法，旨在检测计算机系统、网络或网络应用程序中的安全漏洞。其基本目的是帮助组织识别和评估可能被黑客利用的安全缺陷，从而及时采取措施进行修复，以保护信息系统的安全。以下是漏洞扫描的几个关键点：   扫描过程：   信息收集：收集目标系统的相关信息，如操作系统类型、开放的服务和端口等。   检测识别：根据收集的信息，检测系统中可能存在的已知漏洞。   评估分析：分析检测到的漏洞，评估其可能对系统安全造成的影响。   报告生成：生成详细的扫描报告，列出发现的漏洞和推荐的安全加固措施。     扫描类型：   网络扫描：检测网络中的设备和服务，如防火墙、路由器、交换机等。   主机扫描：针对单个主机进行深入的漏洞检测。   应用程序扫描：专注于Web应用程序或软件中的安全漏洞。     用途：   合规性要求：许多行业标准和法规要求定期进行漏洞扫描。   风险管理：帮助组织了解其面临的安全风险，并进行优先级排序。   安全加固：通过识别和修复漏洞来增强系统的安全性。     通过定期的漏洞扫描，组织可以及时发现并修复安全漏洞，降低被攻击的风险，是维...</div></div></div></a><a class="pagination-related" href="/2025/01/16/crypto-study/" title="crypto_study"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-01-16</div><div class="info-item-2">crypto_study</div></div><div class="info-2"><div class="info-item-1">NSSCTF平台 [SWPUCTF 2021 新生赛]traditional 【题目】 西方的二进制数学的发明者莱布尼茨，从中国的八卦图当中受到启发，演绎并推论出了数学矩阵，最后创造的二进制数学。二进制数学的诞生为计算机的发明奠定了理论基础。而计算机现在改变了我们整个世界，改变了我们生活，而他的源头却是来自于八卦图。现在，给你一组由八卦图方位组成的密文，你能破解出其中的含义吗？ 震坤艮 震艮震 坤巽坤 坤巽震 震巽兑 震艮震 震离艮 震离艮 【题解】 从网上随便找一张八卦图，看看怎么个事。  《太平御览》：“伏羲坐于方坛之上，听八风之气，乃画八卦。”以“—”为阳，以“–”为阴，组成八卦：乾为天，坤为地，震为雷，巽为风，坎为水，艮为山、离为火，兑为泽，以类万物之情。 然后翻译一下：震坤艮 震艮震 坤巽坤 坤巽震 震巽兑 震艮震 震离艮 震离艮 得到：001000100 001100001 000110000 000110001 001110011 001110001 001101100 001101100 二进制我只能想到ASCII，但是似乎多了一位，那就删掉一个0试一试。。。 【...</div></div></div></a><a class="pagination-related" href="/2024/08/13/SQL%E6%B3%A8%E5%85%A5%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="SQL注入（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-13</div><div class="info-item-2">SQL注入（更新中）</div></div><div class="info-2"><div class="info-item-1">前言 SQL注入是一种常见的网络攻击技术，它主要针对基于SQL语言的数据库系统。攻击者通过在Web应用的输入字段或者URL参数中输入恶意的SQL代码，这些代码在后端数据库执行时，能够绕过正常的访问控制，非法读取、修改、删除数据库中的数据，甚至有可能控制数据库管理系统。 下面简要介绍一下SQL注入的工作原理：   输入验证不严格：当应用程序没有正确地验证或者转义用户的输入，就有可能发生SQL注入。   构造恶意输入：攻击者会在输入字段中输入特殊的SQL语句片段，这些片段会在原有SQL查询的基础上，改变其语义。   SQL语句拼接：应用程序在处理用户输入时，如果没有正确处理，可能会直接将其拼接到SQL查询语句中。   执行恶意SQL：拼接后的SQL语句被发送到数据库执行，恶意部分也得以执行。   获取数据或权限：通过执行恶意的SQL语句，攻击者可以读取敏感数据、修改数据库内容、甚至执行数据库管理系统中的命令。   例如，一个基于SQL的登录查询，如果不对用户输入进行适当的处理，可能如下： 1SELECT * FROM users WHERE username = &#x27;[用户输...</div></div></div></a><a class="pagination-related" href="/2024/08/14/%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86%EF%BC%88%E5%B7%B2%E5%AE%8C%E7%BB%93%EF%BC%89/" title="信息收集（已完结）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-14</div><div class="info-item-2">信息收集（已完结）</div></div><div class="info-2"><div class="info-item-1">前言 网络攻防中的信息收集是网络安全防护和渗透测试过程中的重要环节。这一阶段的目标是尽可能地了解目标系统的详细信息，为后续的安全评估或攻击做准备。以下是一些信息收集的类别和方法： 1. 主动信息收集 主动信息收集可能会与目标系统产生交互，可能会被目标系统的安全设备检测到。   端口扫描：使用工具如Nmap扫描目标系统开放的端口，了解可能的服务。   服务识别：识别端口上运行的具体服务版本，例如HTTP、FTP、SMTP等。   漏洞扫描：利用漏洞扫描工具（如 Nessus）扫描已知漏洞。   网络拓扑发现：绘制网络结构图，了解网络设备和它们之间的连接关系。   2. 被动信息收集 被动信息收集尽量不与目标系统产生直接交互，减少被检测的风险。   DNS查询：搜集目标域名的DNS记录，如A记录、MX记录、TXT记录等。   搜索引擎：利用Google hacking等搜索引擎技巧，查找与目标相关的信息。   社交媒体和论坛：搜集员工或组织在社交媒体和行业论坛上发布的信息。   公开信息查询：查询目标组织的公开信息，如企业注册信息、员工信息等。   网络空间测绘：使用网络空间测绘工具...</div></div></div></a><a class="pagination-related" href="/2025/01/18/misc-study/" title="misc_study"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-01-18</div><div class="info-item-2">misc_study</div></div><div class="info-2"><div class="info-item-1">CTF真题 奇怪的信息 【题目】 有人给你发了一串信息，你能解开吗？ Lw! Gyzvecy ke WvyVKT! W’zz by reso dsbdkwksky tzjq teo kly ujr. Teo keujr, gy joy dksurwmq bjdwv vorakeqojalr jmu wkd jaazwvjkwemd. Vorakeqojalr ljd j zemq lwdkeor, jzklesql gwkl kly juxymk et vecaskyod wk ljd qekkym oyjzzr vecazwvjkyu. Decy dwcazy ezu vwalyod joy kly Vjydjo vwalyo, kly Xwqymyoy vwalyo, kly dsbdkwkskwem vwalyo, glwvl wd klwd emy, jmu de em. Jzcedk jzz et klydy vwalyod joy yjdwzr boeiym keujr gwkl kly lyza et vecaskyod. Decy myg ymvorakwem c...</div></div></div></a><a class="pagination-related" href="/2024/09/23/KPCUP2024-WP/" title="KPCUP2024-WP"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-09-23</div><div class="info-item-2">KPCUP2024-WP</div></div><div class="info-2"><div class="info-item-1">太好丸辣！！！ misc 1.俺は東京レ hint  浏览器当然要找找浏览记录 我们的秘密 9E 97 BA 2A，这似乎不应该是音频文件中存在的hex部分，反而应该是……  首先打开附件，发现是一个类似浏览器的文件。  hint中说找浏览记录。众所周知，浏览记录是一个数据库文件。那就去找一个好用的小东西打开它。（本来想用navicat的，但是出题人偷偷跟我说其它工具就可以打开，那我当然用别的工具啦~）  这里在框中搜索“His”，就可以看到History.db这个文件了。然后我选择用SQLiteSPY打开。  打开后发现两个关键信息：其一是出题人的B站主页，其二是百度网盘链接。 然后出题人的B站签名告诉我们uid就是一个key（原神！启动！），再去下载一下那个小文件。发现是个压缩包，包里面就是这首歌（但是被伪加密过，需要一些力气和手段/doge）。  解压出来后把文件放到010editor里面去，查看文件16进制码。  hint中给出了提示，这9E97BA2A不对劲啊，我想到了文件分离。  必应一查发现是OurSecret隐写，然后找个小工具解一下密（好吧，hint其实讲了，但...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Astronomia001</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">26</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">3</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/19/%E8%81%9A%E7%B1%BB%E7%AE%97%E6%B3%95/" title="聚类算法">聚类算法</a><time datetime="2026-06-19T02:59:03.000Z" title="发表于 2026-06-19 10:59:03">2026-06-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/17/%E5%A4%A7%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8%E4%B8%8E%E9%9A%90%E7%A7%81%E4%BF%9D%E6%8A%A4/" title="大数据安全与隐私保护">大数据安全与隐私保护</a><time datetime="2026-06-17T11:15:00.000Z" title="发表于 2026-06-17 19:15:00">2026-06-17</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2025/10/10/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8%E6%95%B0%E5%AD%A6%E5%9F%BA%E7%A1%80%E5%A4%8D%E4%B9%A0/" title="网络空间安全数学基础复习">网络空间安全数学基础复习</a><time datetime="2025-10-10T13:51:21.651Z" title="发表于 2025-10-10 21:51:21">2025-10-10</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2025/04/06/NSSRound-29/" title="NSSRound#29">NSSRound#29</a><time datetime="2025-04-06T02:58:39.000Z" title="发表于 2025-04-06 10:58:39">2025-04-06</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2025/04/04/%E9%9D%92%E6%B5%B7%E6%B0%91%E6%97%8F%E5%A4%A7%E5%AD%A62025%E6%96%B0%E7%94%9F%E8%B5%9B/" title="青海民族大学2025新生赛">青海民族大学2025新生赛</a><time datetime="2025-04-04T13:40:17.000Z" title="发表于 2025-04-04 21:40:17">2025-04-04</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/top_img.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By Astronomia001</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+</blockquote>
+<p>这道题的提示没有指向某个现成工具，而是直接指向了 JPEG 的生成过程：<strong>颜色转换、8×8 分块、DCT、量化、ZigZag 排序、游程编码、Huffman Coding</strong>。因此，JPEG 图片隐写不仅包括“在文件末尾塞一个压缩包”，还包括在 APP/COM 标记段、量化表、DCT 系数、Huffman 码流以及最终解码像素中隐藏信息。</p>
+<p>本文按“文件结构 → 元数据 → 可见像素 → DCT 系数 → 专用工具 → 综合利用”的顺序整理 CTF 中常见的 JPEG 隐写思路。</p>
+<h2><span id="0-开始解题前的原则"> 0. 开始解题前的原则</span></h2>
+<p>第一次拿到题图，先复制一份，后续所有分析都针对副本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cp</span> challenge.jpg work.jpg</span><br><span class="line">file work.jpg</span><br><span class="line"><span class="built_in">sha256sum</span> work.jpg        <span class="comment"># macOS 可用 shasum -a 256 work.jpg</span></span><br></pre></td></tr></table></figure>
+<p>需要牢记：</p>
+<ol>
+<li>
+<p><strong>不要用看图软件、画图工具、微信等重新保存原图</strong>。JPEG 是有损压缩，重新编码会改变量化后的 DCT 系数，绝大多数 DCT 隐写会立即被破坏。</p>
+</li>
+<li>
+<p><strong>不要用 Pillow 打开后再 <code>save()</code> 来“复制”图片</strong>。这会重新进行 DCT 和量化，应使用文件复制命令。</p>
+</li>
+<li>
+<p>JPEG 的常见隐写层次如下：</p>
+<table>
+<thead>
+<tr>
+<th>层次</th>
+<th>常见载体</th>
+<th>优先线索</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件容器</td>
+<td>文件头尾、EOI 后的数据、JPEG+ZIP 多态文件</td>
+<td>文件报错、图片不完整、题目提示“套娃”</td>
+</tr>
+<tr>
+<td>标记段与元数据</td>
+<td>EXIF、XMP、COM、ICC、IPTC、缩略图</td>
+<td><code>exiftool</code>、作者、拍摄信息、缩略图</td>
+</tr>
+<tr>
+<td>压缩图像像素</td>
+<td>通道、位平面、亮度/对比度、差异图</td>
+<td>肉眼看不出的文字、二维码、帧</td>
+</tr>
+<tr>
+<td>量化表</td>
+<td>DQT 中的量化系数</td>
+<td>题目提示 JPEG 原理、量化表异常</td>
+</tr>
+<tr>
+<td>DCT 系数</td>
+<td>DC/AC 系数的符号、奇偶、零值、LSB</td>
+<td>题目提示 8×8、DCT、F5、OutGuess、JSteg</td>
+</tr>
+<tr>
+<td>熵编码数据</td>
+<td>Huffman 码流、填充位、扫描段边界</td>
+<td>结构分析、自定义脚本</td>
+</tr>
+<tr>
+<td>后续编码</td>
+<td>Base64、Hex、二进制文件、压缩包、加密数据</td>
+<td><code>strings</code>、<code>file</code>、图片或压缩包魔数</td>
+</tr>
+</tbody>
+</table>
+</li>
+<li>
+<p>CTF 题名、题干、文件名、文件大小、修改时间、EXIF 中的每个字段都可能是后续密码或编码规则的提示。</p>
+</li>
+</ol>
+<h2><span id="1-jpeg-基础"> 1. JPEG 基础</span></h2>
+<h3><span id="11-jpeg-的压缩流程"> 1.1 JPEG 的压缩流程</span></h3>
+<p>常见 Baseline JPEG 的流程如下：</p>
+<ol>
+<li>
+<p>RGB 转 YCbCr（灰度图只有 Y 分量）。</p>
+</li>
+<li>
+<p>按 8×8 像素分块；彩色图像通常还会进行色度采样（如 4:2:0、4:2:2）。</p>
+</li>
+<li>
+<p>像素值减去 128，使取值居中，然后对每个 8×8 块做二维 DCT：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mi>C</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mi>C</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><munderover><mo>∑</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover><munderover><mo>∑</mo><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><mn>7</mn></munderover><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>u</mi><mi>π</mi></mrow><mn>16</mn></mfrac><mi>cos</mi><mo>⁡</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>y</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mi>v</mi><mi>π</mi></mrow><mn>16</mn></mfrac></mrow><annotation encoding="application/x-tex">F(u,v)=\frac{1}{4}C(u)C(v)
+\sum_{x=0}^{7}\sum_{y=0}^{7}
+f(x,y)\cos\frac{(2x+1)u\pi}{16}\cos\frac{(2y+1)v\pi}{16}
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:3.2043340000000002em;vertical-align:-1.403221em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.32144em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011130000000004em;"><span style="top:-1.882887em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="mrel mtight">=</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.050005em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3000050000000005em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.267113em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.801113em;"><span style="top:-1.8828869999999998em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">y</span><span class="mrel mtight">=</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.0500049999999996em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.300005em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.403221em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mord">6</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal">u</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mord">6</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mopen">(</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.03588em;">y</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222222222222222em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mord mathnormal" style="margin-right:0.03588em;">π</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<p>其中 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi mathvariant="normal">/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">C(0)=1/\sqrt{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord">0</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:1.1572200000000001em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mord">/</span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.90722em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2</span></span></span><span style="top:-2.86722em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg width="400em" height="1.08em" viewbox="0 0 400000 1080" preserveaspectratio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.13278em;"><span></span></span></span></span></span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo stretchy="false">(</mo><mi>k</mi><mo mathvariant="normal">≠</mo><mn>0</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">C(k)=1(k\ne 0)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel"><span class="mrel"><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:0.8888799999999999em;vertical-align:-0.19444em;"></span><span class="inner"><span class="mrel"></span></span><span class="fix"></span></span></span></span></span><span class="mrel">=</span></span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">0</span><span class="mclose">)</span></span></span></span>。</p>
+</li>
+<li>
+<p>用 DQT 中的量化表进行量化：</p>
+<p class="katex-block"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>C</mi><mi>q</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">round</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow><mrow><mi>Q</mi><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">C_q(u,v)=\operatorname{round}\left(\frac{F(u,v)}{Q(u,v)}\right)
+</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.036108em;vertical-align:-0.286108em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.07153em;">C</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.15139200000000003em;"><span style="top:-2.5500000000000003em;margin-left:-0.07153em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.03588em;">q</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.286108em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2777777777777778em;"></span></span><span class="base"><span class="strut" style="height:2.40003em;vertical-align:-0.95003em;"></span><span class="mop"><span class="mord mathrm">r</span><span class="mord mathrm">o</span><span class="mord mathrm">u</span><span class="mord mathrm">n</span><span class="mord mathrm">d</span></span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">Q</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">F</span><span class="mopen">(</span><span class="mord mathnormal">u</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.16666666666666666em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span></span></span></span></p>
+<p>量化会产生大量 0，低频系数通常较大，高频系数通常很小。</p>
+</li>
+<li>
+<p>对量化后的 8×8 系数按 ZigZag 顺序排列。DC 系数进行差分编码，AC 系数进行游程编码（RLE）。</p>
+</li>
+<li>
+<p>对符号进行 Huffman 编码，形成 SOS 后的熵编码数据，最后以 EOI 结束。</p>
+</li>
+</ol>
+<p>关键结论：</p>
+<ul>
+<li><strong>JPEG 的“位平面”不是天然稳定的载体</strong>。PNG 用无损 Deflate，因此可以在像素值最低位藏数据；JPEG 会做量化和 Huffman 编码，普普通通地在解码后像素的最低位写入数据，重新保存后通常会被破坏。</li>
+<li>JPEG 的真正核心隐写载体是<strong>量化后的 DCT 系数</strong>、<strong>量化表</strong>、<strong>Huffman 熵编码流</strong>、<strong>APP/COM 标记段</strong>以及<strong>EOI 之后未被图像解码器使用的字节</strong>。</li>
+</ul>
+<h3><span id="12-jpeg-文件结构"> 1.2 JPEG 文件结构</span></h3>
+<p>JPEG 使用大端序。典型文件以 SOI <code>FF D8</code> 开始，以 EOI <code>FF D9</code> 结束。绝大多数标记段结构为：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">FF XX   [2 字节大端长度 L]   [L-2 字节的段数据]</span><br></pre></td></tr></table></figure>
+<p>注意：<strong>长度字段包含它自身的 2 个字节，但不包含前面的 2 字节标记</strong>。</p>
+<p>SOS 之后的熵编码数据不采用普通段结构。数据中的 <code>0xFF</code> 必须写成 <code>FF 00</code>；重启标记为 <code>FF D0</code>～<code>FF D7</code>；遇到其他非零标记时，当前扫描段结束。渐进式 JPEG 可能包含多个 SOS 扫描。</p>
+<table>
+<thead>
+<tr>
+<th>标记</th>
+<th>名称</th>
+<th>说明与可能的隐写位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FF D8</code></td>
+<td>SOI</td>
+<td>JPEG 开始</td>
+</tr>
+<tr>
+<td><code>FF C0</code></td>
+<td>SOF0</td>
+<td>Baseline，记录精度、高度、宽度、分量数</td>
+</tr>
+<tr>
+<td><code>FF C1/C2/C3</code></td>
+<td>SOF1/SOF2/SOF3</td>
+<td>扩展顺序、渐进式、无损 JPEG</td>
+</tr>
+<tr>
+<td><code>FF C4</code></td>
+<td>DHT</td>
+<td>Huffman 表，可藏自定义数据或被篡改</td>
+</tr>
+<tr>
+<td><code>FF DB</code></td>
+<td>DQT</td>
+<td>量化表，本身就是常见自定义隐写载体</td>
+</tr>
+<tr>
+<td><code>FF DA</code></td>
+<td>SOS</td>
+<td>扫描头，之后是熵编码数据</td>
+</tr>
+<tr>
+<td><code>FF DD</code></td>
+<td>DRI</td>
+<td>重启间隔</td>
+</tr>
+<tr>
+<td><code>FF D0</code>～<code>FF D7</code></td>
+<td>RST0～RST7</td>
+<td>重启标记</td>
+</tr>
+<tr>
+<td><code>FF D9</code></td>
+<td>EOI</td>
+<td>JPEG 结束；其后可能还有 ZIP、文本或另一张图片</td>
+</tr>
+<tr>
+<td><code>FF FE</code></td>
+<td>COM</td>
+<td>注释段，可直接存文本或二进制</td>
+</tr>
+<tr>
+<td><code>FF E0</code></td>
+<td>APP0</td>
+<td>常见为 JFIF 头</td>
+</tr>
+<tr>
+<td><code>FF E1</code></td>
+<td>APP1</td>
+<td>常见为 EXIF、XMP</td>
+</tr>
+<tr>
+<td><code>FF E2</code></td>
+<td>APP2</td>
+<td>常见为 ICC 色彩配置文件</td>
+</tr>
+<tr>
+<td><code>FF ED</code></td>
+<td>APP13</td>
+<td>Photoshop 3.0 / 8BIM / IPTC / 缩略图资源</td>
+</tr>
+<tr>
+<td><code>FF EE</code></td>
+<td>APP14</td>
+<td>Adobe 颜色转换信息</td>
+</tr>
+<tr>
+<td><code>FF E3</code>～<code>FF EF</code></td>
+<td>其他 APPn</td>
+<td>厂商或题目自定义数据</td>
+</tr>
+</tbody>
+</table>
+<p>正常 JPEG 不一定以 <code>FF D8 FF E0</code> 开头，也可能以 <code>FF D8 FF E1</code>、<code>FF D8 FF DB</code>、<code>FF D8 FF C0</code> 等标记开头；判断时应以 <code>FF D8</code> 作为 SOI。</p>
+<p>JPEG 的常见变体也会影响分析：</p>
+<ul>
+<li>灰度 JPEG 只有一个分量；普通彩色 JPEG 常见 3 个分量；CMYK JPEG 可能为 4 个分量。</li>
+<li>渐进式 JPEG 使用 <code>SOF2</code>，同一张图会分成多个 SOS 扫描。</li>
+<li>无损 JPEG（<code>SOF3</code>）及算术编码 JPEG（如 <code>SOF9</code>、<code>SOF10</code>）并不常见，普通 JPEG 工具未必完整支持。</li>
+<li>JPEG 2000（<code>.jp2</code>/<code>.j2k</code>）使用小波变换而非本文所说的 8×8 DCT，遇到 JPEG 2000 时需要换用对应格式工具。</li>
+</ul>
+<h3><span id="13-jpeg-分段解析脚本"> 1.3 JPEG 分段解析脚本</span></h3>
+<p>下面这个脚本可以逐段查看 JPEG 结构，并自动定位真正的 EOI 后附加数据。它不依赖第三方库：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"></span><br><span class="line">NAMES = &#123;</span><br><span class="line">    <span class="number">0x01</span>: <span class="string">&quot;TEM&quot;</span>,</span><br><span class="line">    <span class="number">0xD8</span>: <span class="string">&quot;SOI&quot;</span>,</span><br><span class="line">    <span class="number">0xD9</span>: <span class="string">&quot;EOI&quot;</span>,</span><br><span class="line">    <span class="number">0xDA</span>: <span class="string">&quot;SOS&quot;</span>,</span><br><span class="line">    <span class="number">0xDB</span>: <span class="string">&quot;DQT&quot;</span>,</span><br><span class="line">    <span class="number">0xC0</span>: <span class="string">&quot;SOF0(baseline)&quot;</span>,</span><br><span class="line">    <span class="number">0xC1</span>: <span class="string">&quot;SOF1(extended)&quot;</span>,</span><br><span class="line">    <span class="number">0xC2</span>: <span class="string">&quot;SOF2(progressive)&quot;</span>,</span><br><span class="line">    <span class="number">0xC4</span>: <span class="string">&quot;DHT&quot;</span>,</span><br><span class="line">    <span class="number">0xDD</span>: <span class="string">&quot;DRI&quot;</span>,</span><br><span class="line">    <span class="number">0xFE</span>: <span class="string">&quot;COM&quot;</span>,</span><br><span class="line">    <span class="number">0xE0</span>: <span class="string">&quot;APP0/JFIF&quot;</span>,</span><br><span class="line">    <span class="number">0xE1</span>: <span class="string">&quot;APP1/Exif-XMP&quot;</span>,</span><br><span class="line">    <span class="number">0xE2</span>: <span class="string">&quot;APP2/ICC&quot;</span>,</span><br><span class="line">    <span class="number">0xED</span>: <span class="string">&quot;APP13/IPTC-Photoshop&quot;</span>,</span><br><span class="line">    <span class="number">0xEE</span>: <span class="string">&quot;APP14/Adobe&quot;</span>,</span><br><span class="line">&#125;</span><br><span class="line">NAMES.update(&#123;<span class="number">0xD0</span> + i: <span class="string">f&quot;RST<span class="subst">&#123;i&#125;</span>&quot;</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">8</span>)&#125;)</span><br><span class="line">STANDALONE = &#123;<span class="number">0x01</span>, <span class="number">0xD8</span>, <span class="number">0xD9</span>, *<span class="built_in">range</span>(<span class="number">0xD0</span>, <span class="number">0xD8</span>)&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">ascii_preview</span>(<span class="params">data, limit=<span class="number">40</span></span>):</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&quot;&quot;</span>.join(<span class="built_in">chr</span>(c) <span class="keyword">if</span> <span class="number">32</span> &lt;= c &lt; <span class="number">127</span> <span class="keyword">else</span> <span class="string">&quot;.&quot;</span> <span class="keyword">for</span> c <span class="keyword">in</span> data[:limit])</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">parse</span>(<span class="params">path</span>):</span><br><span class="line">    b = Path(path).read_bytes()</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;file=<span class="subst">&#123;path&#125;</span> size=<span class="subst">&#123;<span class="built_in">len</span>(b)&#125;</span>&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;head=<span class="subst">&#123;b[:<span class="number">16</span>].<span class="built_in">hex</span>(<span class="string">&#x27; &#x27;</span>)&#125;</span>  tail=<span class="subst">&#123;b[-<span class="number">16</span>:].<span class="built_in">hex</span>(<span class="string">&#x27; &#x27;</span>)&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> b.startswith(<span class="string">b&quot;\xff\xd8&quot;</span>):</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[-] 文件不是以 SOI (FF D8) 开头&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span></span><br><span class="line"></span><br><span class="line">    pos, eoi_end = <span class="number">2</span>, <span class="literal">None</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> pos &lt; <span class="built_in">len</span>(b):</span><br><span class="line">        start = pos</span><br><span class="line">        <span class="keyword">if</span> b[pos] != <span class="number">0xFF</span>:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;[!] <span class="subst">&#123;pos:#x&#125;</span>: 标记之外出现数据&quot;</span>)</span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> pos &lt; <span class="built_in">len</span>(b) <span class="keyword">and</span> b[pos] == <span class="number">0xFF</span>:</span><br><span class="line">            pos += <span class="number">1</span></span><br><span class="line">        <span class="keyword">if</span> pos &gt;= <span class="built_in">len</span>(b):</span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        marker = b[pos]</span><br><span class="line">        pos += <span class="number">1</span></span><br><span class="line">        name = NAMES.get(marker, <span class="string">f&quot;UNKNOWN_FF<span class="subst">&#123;marker:02X&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> marker <span class="keyword">in</span> STANDALONE:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;start:08x&#125;</span>: FF<span class="subst">&#123;marker:02X&#125;</span> <span class="subst">&#123;name&#125;</span>&quot;</span>)</span><br><span class="line">            <span class="keyword">if</span> marker == <span class="number">0xD9</span>:</span><br><span class="line">                eoi_end = pos</span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> pos + <span class="number">2</span> &gt; <span class="built_in">len</span>(b):</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;[!] <span class="subst">&#123;start:#x&#125;</span>: <span class="subst">&#123;name&#125;</span> 长度字段不完整&quot;</span>)</span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        seglen = <span class="built_in">int</span>.from_bytes(b[pos:pos + <span class="number">2</span>], <span class="string">&quot;big&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> seglen &lt; <span class="number">2</span> <span class="keyword">or</span> pos + seglen &gt; <span class="built_in">len</span>(b):</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;[!] <span class="subst">&#123;start:#x&#125;</span>: <span class="subst">&#123;name&#125;</span> length=<span class="subst">&#123;seglen&#125;</span> 越界/损坏&quot;</span>)</span><br><span class="line">            <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">        payload = b[pos + <span class="number">2</span>:pos + seglen]</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;start:08x&#125;</span>: FF<span class="subst">&#123;marker:02X&#125;</span> <span class="subst">&#123;name:&lt;<span class="number">22</span>&#125;</span> &quot;</span></span><br><span class="line">              <span class="string">f&quot;len=<span class="subst">&#123;seglen:&lt;<span class="number">5</span>&#125;</span> payload=<span class="subst">&#123;<span class="built_in">len</span>(payload)&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> payload:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;  hex  : <span class="subst">&#123;payload[:<span class="number">32</span>].<span class="built_in">hex</span>(<span class="string">&#x27; &#x27;</span>)&#125;</span>&quot;</span>)</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;  ascii: <span class="subst">&#123;ascii_preview(payload)&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">        pos += seglen</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 跳过 SOS 后的熵编码数据，直到遇到真正的新标记。</span></span><br><span class="line">        <span class="keyword">if</span> marker == <span class="number">0xDA</span>:</span><br><span class="line">            scan_start = pos</span><br><span class="line">            <span class="keyword">while</span> pos &lt; <span class="built_in">len</span>(b):</span><br><span class="line">                <span class="keyword">if</span> b[pos] != <span class="number">0xFF</span>:</span><br><span class="line">                    pos += <span class="number">1</span></span><br><span class="line">                    <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">                q = pos + <span class="number">1</span></span><br><span class="line">                <span class="keyword">while</span> q &lt; <span class="built_in">len</span>(b) <span class="keyword">and</span> b[q] == <span class="number">0xFF</span>:</span><br><span class="line">                    q += <span class="number">1</span></span><br><span class="line">                <span class="keyword">if</span> q &gt;= <span class="built_in">len</span>(b):</span><br><span class="line">                    pos = q</span><br><span class="line">                    <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">                nxt = b[q]</span><br><span class="line">                <span class="comment"># FF00 是字节填充，FFD0..FFD7 是扫描内的重启标记。</span></span><br><span class="line">                <span class="keyword">if</span> nxt == <span class="number">0x00</span> <span class="keyword">or</span> <span class="number">0xD0</span> &lt;= nxt &lt;= <span class="number">0xD7</span>:</span><br><span class="line">                    pos = q + <span class="number">1</span></span><br><span class="line">                    <span class="keyword">continue</span></span><br><span class="line">                <span class="keyword">break</span></span><br><span class="line"></span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;  entropy: <span class="subst">&#123;pos - scan_start&#125;</span> bytes &quot;</span></span><br><span class="line">                  <span class="string">f&quot;[<span class="subst">&#123;scan_start:#x&#125;</span>, <span class="subst">&#123;pos:#x&#125;</span>)&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> eoi_end <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[-] 未找到可解析的 EOI (FF D9)&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span></span><br><span class="line"></span><br><span class="line">    tail = b[eoi_end:]</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;[+] EOI 结束于 <span class="subst">&#123;eoi_end:#x&#125;</span>，其后共有 <span class="subst">&#123;<span class="built_in">len</span>(tail)&#125;</span> bytes&quot;</span>)</span><br><span class="line">    <span class="keyword">if</span> tail:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;  tail hex  : <span class="subst">&#123;tail[:<span class="number">32</span>].<span class="built_in">hex</span>(<span class="string">&#x27; &#x27;</span>)&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;  tail ascii: <span class="subst">&#123;ascii_preview(tail, <span class="number">64</span>)&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    <span class="keyword">import</span> sys</span><br><span class="line">    parse(sys.argv[<span class="number">1</span>])</span><br></pre></td></tr></table></figure>
+<p>用法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 jpeg_parse.py work.jpg</span><br></pre></td></tr></table></figure>
+<p>如果 EOI 后仍有大量数据，先看它的魔数；如果某个 APP/COM 段长度明显异常，优先提取该段。</p>
+<h2><span id="2-通用排查流程"> 2. 通用排查流程</span></h2>
+<p>拿到图片后，可以按以下顺序快速排查。并非每题都要全部跑完，应根据题目提示调整优先级。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">file work.jpg</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. 查看全部元数据，包括隐藏项和未知项</span></span><br><span class="line">exiftool -a -u -g1 work.jpg</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 查看文件头和尾部，确认 SOI/EOI</span></span><br><span class="line">xxd -g1 -l 64 work.jpg</span><br><span class="line">xxd -g1 work.jpg | <span class="built_in">tail</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 检查 JPEG 结构是否正常</span></span><br><span class="line">jpeginfo -c work.jpg</span><br><span class="line">identify -verbose work.jpg | <span class="built_in">head</span> -100</span><br><span class="line"></span><br><span class="line"><span class="comment"># 4. 提取可打印字符串，别只检查最短默认长度</span></span><br><span class="line">strings -a -n 4 work.jpg | <span class="built_in">head</span> -200</span><br><span class="line">strings -a -el work.jpg | <span class="built_in">head</span> -100   <span class="comment"># UTF-16LE</span></span><br><span class="line">strings -a -eb work.jpg | <span class="built_in">head</span> -100   <span class="comment"># UTF-16BE</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 5. 检查拼接文件、附加文件和嵌套文件</span></span><br><span class="line">binwalk work.jpg</span><br><span class="line">binwalk -eM work.jpg</span><br><span class="line">foremost -i work.jpg -o foremost_out</span><br><span class="line"></span><br><span class="line"><span class="comment"># 6. 解析所有标记段及 EOI 后的数据</span></span><br><span class="line">python3 jpeg_parse.py work.jpg</span><br></pre></td></tr></table></figure>
+<p>常见现象与优先方向：</p>
+<table>
+<thead>
+<tr>
+<th>现象或提示</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>file</code> 不识别、预览残缺</td>
+<td>文件头、SOF 宽高、EOI、段长度、截断修复</td>
+</tr>
+<tr>
+<td>“套娃”“附带文件”“数据流”</td>
+<td>EOI 后附加数据、JPEG+ZIP/RAR、<code>binwalk</code>、<code>foremost</code></td>
+</tr>
+<tr>
+<td>“你知道图片拍于何时何地吗”</td>
+<td>EXIF、GPS、MakerNote、时间</td>
+</tr>
+<tr>
+<td>“看看照片的备注/作者”</td>
+<td>EXIF、XMP、COM、IPTC、8BIM</td>
+</tr>
+<tr>
+<td>“缩略图”“所见非所得”</td>
+<td>Exif 缩略图、PreviewImage、APP13 缩略图</td>
+</tr>
+<tr>
+<td>“JPEG 是怎样炼成的”“8×8”“DCT”“量化”</td>
+<td>DQT、量化后 DCT 系数、系数位平面</td>
+</tr>
+<tr>
+<td>提示 F5、JSteg、OutGuess、JPHide、Steghide</td>
+<td>对应 DCT 隐写工具</td>
+</tr>
+<tr>
+<td>给了密码或要求爆破</td>
+<td>Steghide、OutGuess、JPHide、F5、压缩包</td>
+</tr>
+<tr>
+<td>画面看不出内容，但颜色异常</td>
+<td>通道分离、位平面、亮度/对比度、差异图</td>
+</tr>
+<tr>
+<td>只有一串 Base64 或十六进制</td>
+<td>先提取原始文本，再检查换行、UTF-16、反向顺序</td>
+</tr>
+<tr>
+<td>要求修改宽高</td>
+<td>SOF 中的 width/height 字段，且 JPEG 没有 CRC 校验</td>
+</tr>
+</tbody>
+</table>
+<h2><span id="3-文件容器与文件结构隐写"> 3. 文件容器与文件结构隐写</span></h2>
+<h3><span id="31-文件头-文件尾和截断"> 3.1 文件头、文件尾和截断</span></h3>
+<p>常见篡改方式：</p>
+<ul>
+<li>删掉或替换 SOI <code>FF D8</code>。</li>
+<li>删掉 EOI <code>FF D9</code>。</li>
+<li>把扩展名改成 <code>.jpg</code> 以外的后缀，或反过来把其他文件伪装成图片。</li>
+<li>在前部、段与段之间或 EOI 后插入另一文件。</li>
+<li>在文件末尾附加明文、Base64、Hex、ZIP、RAR、7z、PDF、另一张 JPEG 或加密数据。</li>
+</ul>
+<p>修复原则：</p>
+<ol>
+<li>先看 <code>xxd</code> 中的原始字节，不要急着重命名。</li>
+<li>合法 JPEG 应以 <code>FF D8</code> 开头；后续常见为 <code>FF E0</code>、<code>FF E1</code>、<code>FF DB</code>、<code>FF C0</code>。</li>
+<li>如果 EOI 后还有数据，不要简单认为那是垃圾数据。使用解析脚本获得 EOI 精确偏移，再尝试按魔数切割。</li>
+<li>如果 EOI 缺失，先确认熵编码数据是否完整；有完整图像数据时可在尾部补 <code>FF D9</code>，但应先备份原文件。</li>
+<li>如果文件被截断，<code>jpeginfo -c</code>、<code>identify</code> 和 <code>djpeg</code> 的报错能提供缺失位置。</li>
+</ol>
+<h3><span id="32-eoi-后附加数据与图片多态文件"> 3.2 EOI 后附加数据与图片多态文件</span></h3>
+<p>JPEG 解码器通常在第一个有效 EOI 处结束，因此可以在后面继续拼接其他数据。CTF 中常见：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">binwalk work.jpg</span><br><span class="line">binwalk -eM work.jpg</span><br><span class="line">foremost -i work.jpg -o foremost_out</span><br></pre></td></tr></table></figure>
+<p>常见文件魔数：</p>
+<table>
+<thead>
+<tr>
+<th>文件类型</th>
+<th>十六进制特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JPEG</td>
+<td><code>FF D8 FF</code></td>
+</tr>
+<tr>
+<td>PNG</td>
+<td><code>89 50 4E 47 0D 0A 1A 0A</code></td>
+</tr>
+<tr>
+<td>GIF</td>
+<td><code>47 49 46 38</code></td>
+</tr>
+<tr>
+<td>ZIP</td>
+<td><code>50 4B 03 04</code></td>
+</tr>
+<tr>
+<td>RAR4</td>
+<td><code>52 61 72 21 1A 07 00</code></td>
+</tr>
+<tr>
+<td>RAR5</td>
+<td><code>52 61 72 21 1A 07 01 00</code></td>
+</tr>
+<tr>
+<td>7z</td>
+<td><code>37 7A BC AF 27 1C</code></td>
+</tr>
+<tr>
+<td>GZIP</td>
+<td><code>1F 8B</code></td>
+</tr>
+<tr>
+<td>PDF</td>
+<td><code>%PDF-</code></td>
+</tr>
+<tr>
+<td>ELF</td>
+<td><code>7F 45 4C 46</code></td>
+</tr>
+</tbody>
+</table>
+<p>JPEG+ZIP 多态文件非常常见：JPEG 查看器在 EOI 停止，<code>binwalk</code> 或 ZIP 工具则可定位到后面的 ZIP。如果 <code>unzip</code> 因为“前置数据偏移”报错，应从 <code>PK\x03\x04</code> 处切割后再解压，或使用 <code>binwalk</code>/<code>foremost</code> 提取。</p>
+<p>从指定偏移提取尾部数据的通用方法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">dd</span> <span class="keyword">if</span>=work.jpg bs=1 skip=OFFSET of=tail.bin</span><br><span class="line">file tail.bin</span><br><span class="line">xxd -g1 -l 64 tail.bin</span><br></pre></td></tr></table></figure>
+<p>也可以直接用“EOI 后数据”脚本或二进制编辑器选中 <code>FF D9</code> 后面的全部数据另存。</p>
+<h3><span id="33-同一张图里嵌套多张-jpeg"> 3.3 同一张图里嵌套多张 JPEG</span></h3>
+<p>可以在 EOI 后拼接另一张 JPEG，也可以在文件前部或某段中插入 JPEG 数据。排查命令：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">binwalk work.jpg</span><br><span class="line">python3 jpeg_parse.py work.jpg</span><br><span class="line">xxd -p work.jpg | <span class="built_in">tr</span> -d <span class="string">&#x27;\n&#x27;</span> | rg -o <span class="string">&#x27;ffd8ff&#x27;</span> | <span class="built_in">wc</span> -l</span><br></pre></td></tr></table></figure>
+<p>如果有多条 <code>FF D8</code>，按每个偏移切割并逐张查看；有些图片的最小缩略图或第二张图才是真正的 flag。</p>
+<h3><span id="34-修改-sof-宽高"> 3.4 修改 SOF 宽高</span></h3>
+<p>JPEG 的 SOF 段中没有类似 PNG CRC 的校验，因此 CTF 经常通过修改宽高隐藏右侧或下方内容：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">SOF0/1/2 段结构：</span><br><span class="line">偏移 +0   FF</span><br><span class="line">偏移 +1   C0 / C1 / C2</span><br><span class="line">偏移 +2~3 段长度（大端）</span><br><span class="line">偏移 +4   样本精度</span><br><span class="line">偏移 +5~6 高度 height（大端）</span><br><span class="line">偏移 +7~8 宽度 width（大端）</span><br><span class="line">偏移 +9   颜色分量数</span><br></pre></td></tr></table></figure>
+<p>用脚本读取：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"></span><br><span class="line">data = Path(<span class="string">&quot;work.jpg&quot;</span>).read_bytes()</span><br><span class="line"><span class="keyword">for</span> marker <span class="keyword">in</span> (<span class="string">b&quot;\xff\xc0&quot;</span>, <span class="string">b&quot;\xff\xc1&quot;</span>, <span class="string">b&quot;\xff\xc2&quot;</span>):</span><br><span class="line">    pos = data.find(marker)</span><br><span class="line">    <span class="keyword">if</span> pos != -<span class="number">1</span>:</span><br><span class="line">        height = <span class="built_in">int</span>.from_bytes(data[pos + <span class="number">5</span>:pos + <span class="number">7</span>], <span class="string">&quot;big&quot;</span>)</span><br><span class="line">        width = <span class="built_in">int</span>.from_bytes(data[pos + <span class="number">7</span>:pos + <span class="number">9</span>], <span class="string">&quot;big&quot;</span>)</span><br><span class="line">        <span class="built_in">print</span>(marker.<span class="built_in">hex</span>(), <span class="built_in">hex</span>(pos), <span class="string">&quot;precision=&quot;</span>, data[pos + <span class="number">4</span>],</span><br><span class="line">              <span class="string">&quot;width=&quot;</span>, width, <span class="string">&quot;height=&quot;</span>, height)</span><br></pre></td></tr></table></figure>
+<p>修改时注意：</p>
+<ul>
+<li>只需改 SOF 对应字节，不要重新保存图片。</li>
+<li>增大宽高可能使右侧/下方出现原本被裁掉的块；减小宽高则可能隐藏多余区域。</li>
+<li>4:2:0 等色度子采样的 MCU 通常是 16×16，宽高不一定是 8 的倍数。</li>
+<li>除了宽高，SOF 中的分量 ID、采样因子、量化表编号也可能被修改；异常值会导致解码器报错或走不同分支。</li>
+</ul>
+<h3><span id="35-渐进式-jpeg-扫描段和标记级隐写"> 3.5 渐进式 JPEG、扫描段和标记级隐写</span></h3>
+<ul>
+<li>渐进式 JPEG 的 SOF 为 <code>FF C2</code>，通常有多个 SOS，先传低频再逐步细化高频。</li>
+<li>不能简单把第一个 SOS 到第一个 <code>FF D9</code> 当成完整熵流；应使用解析脚本按标记边界扫描。</li>
+<li>熵编码数据中的填充 <code>FF00</code>、扫描间的 <code>FF FF</code> 填充、重启标记间隔、额外 COM/APP 段都可能被自定义题目用来编码信息。</li>
+<li>标记顺序或 APP 段数量本身有时也编码数据；出现题目脚本或明显不自然的段布局时，记录各段顺序、长度和偏移后按位分析。</li>
+</ul>
+<h2><span id="4-元数据与-appcom-标记段"> 4. 元数据与 APP/COM 标记段</span></h2>
+<h3><span id="41-exif"> 4.1 EXIF</span></h3>
+<p>优先使用：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">exiftool -a -u -g1 work.jpg</span><br><span class="line">exiftool -a -u -G1 -s work.jpg</span><br><span class="line">exiftool -j work.jpg</span><br></pre></td></tr></table></figure>
+<p>重点字段：</p>
+<ul>
+<li><code>ImageDescription</code></li>
+<li><code>Artist</code></li>
+<li><code>Copyright</code></li>
+<li><code>Software</code></li>
+<li><code>DocumentName</code></li>
+<li><code>Comment</code></li>
+<li><code>UserComment</code></li>
+<li><code>XPComment</code>、<code>XPSubject</code>、<code>XPTitle</code>（Windows XP 标签，常见 UTF-16LE）</li>
+<li><code>Make</code>、<code>Model</code>、<code>SerialNumber</code></li>
+<li><code>GPSLatitude</code>、<code>GPSLongitude</code>、<code>GPSPosition</code></li>
+<li><code>DateTimeOriginal</code></li>
+<li><code>ThumbnailImage</code>、<code>PreviewImage</code></li>
+</ul>
+<p>提取二进制字段：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">exiftool -b -Exif:ImageDescription work.jpg &gt; description.bin</span><br><span class="line">exiftool -b -Exif:UserComment work.jpg &gt; usercomment.bin</span><br><span class="line">exiftool -b -ThumbnailImage work.jpg &gt; thumbnail.out</span><br><span class="line">exiftool -b -PreviewImage work.jpg &gt; preview.out</span><br><span class="line">exiftool -b -ICC_Profile work.jpg &gt; profile.icc</span><br></pre></td></tr></table></figure>
+<p>随后用 <code>file</code>、<code>xxd</code>、<code>strings</code> 检查提取内容：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">file thumbnail.out preview.out</span><br><span class="line">strings -a -n 4 description.bin usercomment.bin</span><br><span class="line">xxd -g1 usercomment.bin | <span class="built_in">head</span></span><br></pre></td></tr></table></figure>
+<p>注意：</p>
+<ul>
+<li><code>UserComment</code> 前 8 字节可能是字符集声明，如 <code>ASCII\0\0\0</code>、<code>UNICODE\0</code> 或 <code>JIS\0\0\0\0\0</code>，真正的文本从后面开始。</li>
+<li>有些字段名看起来是普通标题，实际内容可能是 Base64、Hex 或倒序字符串。</li>
+<li>图像软件通常只显示主要 EXIF 字段，但 <code>exiftool -a -u -g1</code> 会展示重复标签、未知标签和隐藏标签。</li>
+<li>一个 APP 段长度最多 65535 字节，较大的内容可能被拆成多个 APP 段或放在 EOI 后。</li>
+</ul>
+<h3><span id="42-exif-缩略图"> 4.2 Exif 缩略图</span></h3>
+<p>很多 JPEG 的 APP1 中嵌有一张 160×120 左右的缩略图。它可能是：</p>
+<ul>
+<li>原图的缩小版。</li>
+<li>与主图不同的另一张图。</li>
+<li>包含隐藏文字、二维码或 flag 的图。</li>
+<li>本身还带有隐写数据的小 JPEG。</li>
+</ul>
+<p>提取后不要只简单查看，应该继续检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">file thumbnail.out</span><br><span class="line">exiftool -a -u -g1 thumbnail.out</span><br><span class="line">strings -a -n 4 thumbnail.out</span><br><span class="line">binwalk thumbnail.out</span><br></pre></td></tr></table></figure>
+<p>有些题目会使用“主图正常、缩略图才是关键”的做法；也可以反过来，在缩略图里藏一个密码，用来解主图中的 Steghide/压缩包。</p>
+<h3><span id="43-xmp"> 4.3 XMP</span></h3>
+<p>XMP 通常以 XML 存在 APP1 中，常见字段：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">exiftool -a -u -g1 -XMP:all work.jpg</span><br><span class="line">exiftool -b -XMP-dc:Description work.jpg</span><br></pre></td></tr></table></figure>
+<p>也可以直接用本文的解析脚本，或 <code>rg -a</code> 查找 XML 特征：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">rg -a -n <span class="string">&#x27;xpacket|xmp|Description|CreatorTool|Metadata|Base64&#x27;</span> work.jpg</span><br></pre></td></tr></table></figure>
+<p>XMP 适合藏：</p>
+<ul>
+<li>自定义 XML 标签；</li>
+<li>不可见的 <code>Description</code>、<code>Subject</code>、<code>History</code>；</li>
+<li>Base64/Hex 长字符串；</li>
+<li>自定义命名空间中的附加字段；</li>
+<li>被压缩、翻转或按字符间隔排列的文本。</li>
+</ul>
+<p>看到 XML 时，先提取完整 XML 再交给 CyberChef 或脚本处理，不要在终端中只截取一小段。</p>
+<h3><span id="44-jpeg-com-注释段"> 4.4 JPEG COM 注释段</span></h3>
+<p>COM 标记为 <code>FF FE</code>，段数据可以直接是任意字节。它不会影响图片显示，普通看图软件也不一定展示。</p>
+<p>检查方式：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">exiftool -b -Comment work.jpg &gt; comment.bin</span><br><span class="line">xxd -g1 comment.bin</span><br><span class="line">strings -a -n 4 comment.bin</span><br></pre></td></tr></table></figure>
+<p>如果一个文件有多个 COM 段，分别提取并按顺序拼接；可能存在“第二段才补全 Base64”“需要按某字段作异或”的题目。</p>
+<h3><span id="45-icc-配置文件app2"> 4.5 ICC 配置文件（APP2）</span></h3>
+<p>彩色 JPEG 可能带有 ICC Profile。CTF 中可藏：</p>
+<ul>
+<li>未使用字段中的文本或二进制；</li>
+<li>修改过的配置数据；</li>
+<li>含提示的厂商/描述字段；</li>
+<li>故意扩大的 profile；</li>
+<li>与其他段组合使用的数据。</li>
+</ul>
+<p>提取和分析：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">exiftool -b -ICC_Profile work.jpg &gt; profile.icc</span><br><span class="line">file profile.icc</span><br><span class="line">strings -a -n 4 profile.icc | <span class="built_in">head</span> -100</span><br><span class="line">xxd -g1 profile.icc | <span class="built_in">tail</span></span><br></pre></td></tr></table></figure>
+<p>如果 profile 中出现 Base64、长十六进制串或明显不自然的填充，应把它作为独立二进制文件检查。</p>
+<h3><span id="46-photoshop-iptc-8bimapp13"> 4.6 Photoshop / IPTC / 8BIM（APP13）</span></h3>
+<p>APP13 常见内容以 <code>Photoshop 3.0\0</code> 开始，内部由 8BIM 资源块组成，可能包含：</p>
+<ul>
+<li>IPTC 描述、作者、版权、标题；</li>
+<li>Photoshop 资源；</li>
+<li>裁剪信息；</li>
+<li>缩略图；</li>
+<li>自定义资源块。</li>
+</ul>
+<p>检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">exiftool -a -u -g1 work.jpg</span><br><span class="line">rg -a -n <span class="string">&#x27;Photoshop 3\.0|8BIM|IPTC&#x27;</span> work.jpg</span><br></pre></td></tr></table></figure>
+<p>用分段脚本找到 APP13 后，把 payload 单独保存，再用 <code>xxd</code>、<code>strings</code>、010 Editor 或 8BIM 解析工具处理。不要只检查第一个 EXIF 段。</p>
+<h3><span id="47-app0-app14-及数值字段"> 4.7 APP0、APP14 及数值字段</span></h3>
+<p>较少见但可能出现的题目：</p>
+<ul>
+<li>JFIF APP0 中的版本、密度单位、X/Y 密度字段被用来编码数字或 ASCII。</li>
+<li>APP14 中的 <code>transform</code> 值、厂商字符串被修改。</li>
+<li>多个 APPn 段按顺序拼成一段数据。</li>
+<li>COM 中的文本可能故意使用 UTF-16LE/BE 或零宽字符。</li>
+</ul>
+<p>遇到“JPEG 头部异常”“图片显示正常但元数据乱码”的题，应结合分段脚本与原图正常工作时的标准段进行比对。</p>
+<h2><span id="5-解码像素与视觉隐写"> 5. 解码像素与视觉隐写</span></h2>
+<p>虽然 JPEG 有损，但 CTF 中仍可能把信息藏进解码后的像素、通道差异或颜色变换中。常见形式包括：</p>
+<ul>
+<li>在 R/G/B 通道的某一个位平面写入图案；</li>
+<li>对亮度和对比度做极小幅度的调整；</li>
+<li>利用 R-G、R-B、G-B 等通道差值；</li>
+<li>隐藏二维码、文字、坐标或马赛克；</li>
+<li>通过反色、Gamma、层级拉伸后才看得见；</li>
+<li>用极低透明度叠加第二张图。</li>
+</ul>
+<h3><span id="51-stegsolve-类滤镜"> 5.1 StegSolve 类滤镜</span></h3>
+<p>可用 StegSolve（Java GUI）或 AperiSolve 等工具依次尝试：</p>
+<ol>
+<li>R/G/B 三个通道。</li>
+<li>从 0 到 7 的各个位平面。</li>
+<li>通道异或、相减、相加。</li>
+<li>亮度、对比度、Gamma、直方图均衡化。</li>
+<li>随机颜色映射、反色、颜色通道交换。</li>
+<li>Frame Browser 逐帧查看。</li>
+</ol>
+<p>如果是命令行，可以用 ImageMagick 做快速增强：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">convert work.jpg -auto-level auto_level.png</span><br><span class="line">convert work.jpg -equalize equalize.png</span><br><span class="line">convert work.jpg -gamma 3 gamma.png</span><br><span class="line">convert work.jpg -channel R -separate r.png</span><br><span class="line">convert work.jpg -channel G -separate g.png</span><br><span class="line">convert work.jpg -channel B -separate b.png</span><br></pre></td></tr></table></figure>
+<p>注意：ImageMagick 的 <code>convert</code> 会把结果写入新文件，不要覆盖原图。</p>
+<h3><span id="52-使用-pillownumpy-分位平面"> 5.2 使用 Pillow/NumPy 分位平面</span></h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> Image</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">img = np.asarray(Image.<span class="built_in">open</span>(<span class="string">&quot;work.jpg&quot;</span>).convert(<span class="string">&quot;RGB&quot;</span>), dtype=np.uint8)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> channel_idx, name <span class="keyword">in</span> <span class="built_in">enumerate</span>(<span class="string">&quot;RGB&quot;</span>):</span><br><span class="line">    plane = img[..., channel_idx]</span><br><span class="line">    <span class="keyword">for</span> bit <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">8</span>):</span><br><span class="line">        out = ((plane &gt;&gt; bit) &amp; <span class="number">1</span>).astype(np.uint8) * <span class="number">255</span></span><br><span class="line">        Image.fromarray(out).save(<span class="string">f&quot;<span class="subst">&#123;name&#125;</span>_bit<span class="subst">&#123;bit&#125;</span>.png&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 通道差异</span></span><br><span class="line"><span class="keyword">for</span> (a, b, name) <span class="keyword">in</span> [</span><br><span class="line">    (<span class="number">0</span>, <span class="number">1</span>, <span class="string">&quot;R_minus_G&quot;</span>),</span><br><span class="line">    (<span class="number">0</span>, <span class="number">2</span>, <span class="string">&quot;R_minus_B&quot;</span>),</span><br><span class="line">    (<span class="number">1</span>, <span class="number">2</span>, <span class="string">&quot;G_minus_B&quot;</span>),</span><br><span class="line">]:</span><br><span class="line">    diff = img[..., a].astype(np.int16) - img[..., b].astype(np.int16)</span><br><span class="line">    diff = np.clip(diff + <span class="number">128</span>, <span class="number">0</span>, <span class="number">255</span>).astype(np.uint8)</span><br><span class="line">    Image.fromarray(diff).save(name + <span class="string">&quot;.png&quot;</span>)</span><br></pre></td></tr></table></figure>
+<p>如果题目明确提示“LSB”或“位平面”，也可以尝试按行优先读取某通道位平面：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> Image</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">img = np.asarray(Image.<span class="built_in">open</span>(<span class="string">&quot;work.jpg&quot;</span>).convert(<span class="string">&quot;RGB&quot;</span>), dtype=np.uint8)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">pack_bits</span>(<span class="params">bits, lsb_first=<span class="literal">False</span></span>):</span><br><span class="line">    out = <span class="built_in">bytearray</span>()</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(bits) - <span class="number">7</span>, <span class="number">8</span>):</span><br><span class="line">        chunk = bits[i:i + <span class="number">8</span>]</span><br><span class="line">        <span class="keyword">if</span> lsb_first:</span><br><span class="line">            chunk = chunk[::-<span class="number">1</span>]</span><br><span class="line">        value = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> bit <span class="keyword">in</span> chunk:</span><br><span class="line">            value = (value &lt;&lt; <span class="number">1</span>) | <span class="built_in">int</span>(bit)</span><br><span class="line">        out.append(value)</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">bytes</span>(out)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> ch, name <span class="keyword">in</span> <span class="built_in">enumerate</span>(<span class="string">&quot;RGB&quot;</span>):</span><br><span class="line">    <span class="keyword">for</span> bit <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">8</span>):</span><br><span class="line">        bits = ((img[..., ch] &gt;&gt; bit) &amp; <span class="number">1</span>).ravel()</span><br><span class="line">        <span class="keyword">for</span> lsb_first <span class="keyword">in</span> (<span class="literal">False</span>, <span class="literal">True</span>):</span><br><span class="line">            data = pack_bits(bits, lsb_first=lsb_first)</span><br><span class="line">            <span class="built_in">print</span>(name, bit, lsb_first, <span class="built_in">repr</span>(data[:<span class="number">40</span>]))</span><br></pre></td></tr></table></figure>
+<p>需要人工调整的变量包括：</p>
+<ul>
+<li>从左上向右下、从右下向左上，或按列扫描；</li>
+<li>R→G→B 通道交织，还是先把整个 R 通道读完；</li>
+<li>每 8 位的 MSB-first 或 LSB-first；</li>
+<li>包含/排除灰度为 0 的像素；</li>
+<li>从位平面 0 开始，还是从高位开始；</li>
+<li>反转所有位（0/1 互换）。</li>
+</ul>
+<p>如果直接对 JPEG 解码像素做 LSB 提取得到的是随机噪声，不一定是题目用了复杂加密；更可能这张 JPEG 的信息藏在 DCT 系数中，而不是解码后的像素最低位。</p>
+<h3><span id="53-可见但难辨的内容"> 5.3 可见但难辨的内容</span></h3>
+<p>不要忽略：</p>
+<ul>
+<li>二维码：截图放大、增强对比后扫描；</li>
+<li>极浅文字：调色阶、反转、阈值化；</li>
+<li>拼图/镜像/旋转后的图案：尝试水平/垂直翻转和 90° 旋转；</li>
+<li>EXIF Orientation：复制后旋转，但不要覆盖原图；</li>
+<li>图像尺寸对应的 ASCII/坐标：把宽高、数量、像素位置转换成数值；</li>
+<li>图片边缘或透明区域：JPEG 没有 alpha 通道，但可利用色块边界藏字符；</li>
+<li>缩略图与主图差异：做像素差或缩放对齐后比较。</li>
+</ul>
+<h2><span id="6-dct-系数-量化表和-jpeg-专用隐写"> 6. DCT 系数、量化表和 JPEG 专用隐写</span></h2>
+<h3><span id="61-为什么-dct-系数适合藏数据"> 6.1 为什么 DCT 系数适合藏数据</span></h3>
+<p>JPEG 编码时先对每个 8×8 块做 DCT，再量化得到整数系数：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">量化后的每个 8×8 块：</span><br><span class="line"></span><br><span class="line">DC  AC AC AC AC AC AC AC</span><br><span class="line">AC  AC AC AC AC AC AC AC</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+<p>每个系数都可以被修改。常见修改方法：</p>
+<ol>
+<li>改 DC 系数或 AC 系数的绝对值最低位；</li>
+<li>改系数奇偶性；</li>
+<li>利用系数符号（正/负）编码；</li>
+<li>利用系数是否为 0、是否为 ±1；</li>
+<li>改变量化表中的某些值；</li>
+<li>用密码派生伪随机序列，决定哪些系数被使用；</li>
+<li>使用矩阵编码/纠错码降低修改率。</li>
+</ol>
+<p>这些修改只要保持在量化后的 DCT 域，再由 JPEG 编码器按原有量化表写回，图片肉眼通常没有明显变化。</p>
+<h3><span id="62-量化表dqt"> 6.2 量化表（DQT）</span></h3>
+<p>DQT 中每个量化表最多包含 64 个值，通常按 ZigZag 顺序存放。表头第一个字节中：</p>
+<ul>
+<li>低 4 位是表编号；</li>
+<li>最高位为 0 时，后 64 个值各占 1 字节；</li>
+<li>最高位为 1 时，后 64 个值各占 2 字节（大端）。</li>
+</ul>
+<p>常见异常：</p>
+<ul>
+<li>量化值接近标准表，但对某些值的 LSB 有规律地改动；</li>
+<li>64 个值的奇偶性编码出一段 Base64/ASCII；</li>
+<li>量化表顺序被交换；</li>
+<li>某张表明显偏离标准表；</li>
+<li>量化表值的排列形成二维码、坐标或数字。</li>
+</ul>
+<p>使用 <code>jpegio</code> 查看量化表：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> jpegio <span class="keyword">as</span> jio</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">jpeg = jio.read(<span class="string">&quot;work.jpg&quot;</span>)</span><br><span class="line"><span class="keyword">for</span> idx, table <span class="keyword">in</span> <span class="built_in">enumerate</span>(jpeg.quant_tables):</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;table&quot;</span>, idx, np.asarray(table).shape)</span><br><span class="line">    <span class="built_in">print</span>(np.asarray(table))</span><br></pre></td></tr></table></figure>
+<p>如果量化表中的值出现异常，可以直接把每个量化值按二进制拆开，尝试：</p>
+<ul>
+<li>取 LSB、低 4 位或相邻两表差值；</li>
+<li>按表中自然 8×8 顺序或 ZigZag 顺序读取；</li>
+<li>将奇偶性转换成 0/1；</li>
+<li>过滤掉 0 或只保留大于 1 的值；</li>
+<li>把 64 个值作为一个整体转成 ASCII。</li>
+</ul>
+<p>有些 <code>jpegio</code> 版本返回自然 8×8 顺序，而 DQT 文件原始字节是 ZigZag 顺序，题目使用哪种顺序需要结合原始脚本或尝试两种顺序。</p>
+<h3><span id="63-jsteg-f3f4-f5-outguess-steghide-jphide"> 6.3 JSteg、F3/F4、F5、OutGuess、Steghide、JPHide</span></h3>
+<p>这些算法都针对 JPEG 的量化 DCT 系数，但嵌入方式和统计特征不同：</p>
+<table>
+<thead>
+<tr>
+<th>算法/工具</th>
+<th>嵌入思路</th>
+<th>常见提取方式</th>
+<th>统计/识别特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JSteg</td>
+<td>按顺序把数据写入量化 DCT 系数的 LSB，通常跳过 0 和 1（部分实现也跳过 ±1）</td>
+<td>旧版 <code>jsteg</code> 或自写 DCT 提取脚本</td>
+<td>LSB 替换使相邻系数对趋于相等，可用卡方类方法检测；<code>stegdetect</code> 常能识别</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>逐个减少系数的绝对值，直到 LSB 与消息位一致，跳过 0</td>
+<td>F3 提取器/自定义脚本</td>
+<td>会产生大量 ±1，分布异常</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>在 F3 基础上改进，处理 0 和 ±1 带来的“收缩”问题</td>
+<td>F4 提取器</td>
+<td>统计上比 F3 隐蔽</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>使用密钥生成伪随机系数顺序，采用矩阵编码，最多修改少量系数；当绝对值从 1 变成 0 时进行 shrinkage 重嵌入</td>
+<td><code>F5.jar</code> 或兼容 F5 的工具</td>
+<td>高容量、抗简单统计检测；固定顺序的简单 LSB 提取通常不适用</td>
+</tr>
+<tr>
+<td>OutGuess</td>
+<td>使用密钥选择 DCT 系数，嵌入后利用冗余系数修正直方图，尽量保持一阶统计分布</td>
+<td><code>outguess -r</code></td>
+<td>通常为 JPEG DCT 隐写；可能表现为直方图被“修复”过度</td>
+</tr>
+<tr>
+<td>Steghide</td>
+<td>在 DCT 系数之间建立图匹配关系嵌入数据，支持密码、压缩和加密</td>
+<td><code>steghide</code> / <code>stegseek</code></td>
+<td>通常用于 JPEG/BMP/WAV/AU；并不等于 F5，不能只靠简单 LSB 脚本提取</td>
+</tr>
+<tr>
+<td>JPHide</td>
+<td>对量化 DCT 系数流进行加密，常见密码为 Blowfish</td>
+<td><code>jpseek</code> / JPHS</td>
+<td><code>stegdetect</code> 可检测部分 JPHide 图片</td>
+</tr>
+</tbody>
+</table>
+<p>需要区分两条重要事实：</p>
+<ul>
+<li><strong>Stegseek 只用于破解/提取 Steghide 数据</strong>，不是通用 JPEG 隐写万能工具。</li>
+<li><strong><code>zsteg</code> 只支持 PNG/BMP 等格式，不支持 JPEG</strong>；<code>stegano</code> 等空间域 LSB 库也不能直接替代 JPEG DCT 分析。</li>
+</ul>
+<h3><span id="64-用-jpegio-查看-dct-系数"> 6.4 用 <code>jpegio</code> 查看 DCT 系数</span></h3>
+<p>安装：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install libjpeg-dev</span><br><span class="line">python3 -m pip install jpegio pillow numpy</span><br></pre></td></tr></table></figure>
+<p>基本检查：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> jpegio <span class="keyword">as</span> jio</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line">jpeg = jio.read(<span class="string">&quot;work.jpg&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> idx, arr <span class="keyword">in</span> <span class="built_in">enumerate</span>(jpeg.coef_arrays):</span><br><span class="line">    a = np.asarray(arr)</span><br><span class="line">    <span class="built_in">print</span>(</span><br><span class="line">        <span class="string">&quot;channel&quot;</span>, idx,</span><br><span class="line">        <span class="string">&quot;shape=&quot;</span>, a.shape,</span><br><span class="line">        <span class="string">&quot;dtype=&quot;</span>, a.dtype,</span><br><span class="line">        <span class="string">&quot;min=&quot;</span>, a.<span class="built_in">min</span>(),</span><br><span class="line">        <span class="string">&quot;max=&quot;</span>, a.<span class="built_in">max</span>(),</span><br><span class="line">        <span class="string">&quot;nonzero=&quot;</span>, <span class="built_in">int</span>((a != <span class="number">0</span>).<span class="built_in">sum</span>())</span><br><span class="line">    )</span><br></pre></td></tr></table></figure>
+<p><code>jpegio</code> 常见返回形式是每个颜色分量一个四维数组，形状类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(block_rows, block_cols, 8, 8)</span><br></pre></td></tr></table></figure>
+<p>其中前两维是 8×8 块的数量，后两维是块内 DCT 坐标。灰度 JPEG 只有一个分量；彩色 JPEG 通常有 Y、Cb、Cr 三个分量，而且由于色度子采样，三个数组的尺寸可能不同。不同版本或不同构建方式可能返回二维布局，先打印 <code>shape</code> 再决定如何切分。</p>
+<h3><span id="65-查看每一个-dct-频率平面"> 6.5 查看每一个 DCT 频率平面</span></h3>
+<p>有些题不是对系数做 LSB 编码，而是把信息直接放进某一个 DCT 频率的系数值中。例如，把每个 8×8 块相同位置 <code>(u,v)</code> 的系数取出来，按块排列成一张图，可能看到文字或二维码。</p>
+<p>下面是针对常见 <code>(block_rows, block_cols, 8, 8)</code> 布局的可视化代码：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"><span class="keyword">import</span> jpegio <span class="keyword">as</span> jio</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"><span class="keyword">from</span> PIL <span class="keyword">import</span> Image</span><br><span class="line"></span><br><span class="line">jpeg = jio.read(<span class="string">&quot;work.jpg&quot;</span>)</span><br><span class="line">out_dir = Path(<span class="string">&quot;dct_planes&quot;</span>)</span><br><span class="line">out_dir.mkdir(exist_ok=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> channel, arr <span class="keyword">in</span> <span class="built_in">enumerate</span>(jpeg.coef_arrays):</span><br><span class="line">    a = np.asarray(arr)</span><br><span class="line">    <span class="keyword">if</span> a.ndim != <span class="number">4</span>:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;channel&quot;</span>, channel, <span class="string">&quot;非四维布局，请先查看 shape:&quot;</span>, a.shape)</span><br><span class="line">        <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">    block_rows, block_cols, _, _ = a.shape</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> u <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">8</span>):</span><br><span class="line">        <span class="keyword">for</span> v <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">8</span>):</span><br><span class="line">            plane = a[:, :, u, v].astype(np.float32)</span><br><span class="line">            low, high = <span class="built_in">float</span>(plane.<span class="built_in">min</span>()), <span class="built_in">float</span>(plane.<span class="built_in">max</span>())</span><br><span class="line"></span><br><span class="line">            <span class="keyword">if</span> high == low:</span><br><span class="line">                normalized = np.zeros_like(plane, dtype=np.uint8)</span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                normalized = ((plane - low) / (high - low) * <span class="number">255</span>).astype(np.uint8)</span><br><span class="line"></span><br><span class="line">            img = Image.fromarray(normalized)</span><br><span class="line">            img = img.resize(</span><br><span class="line">                (block_cols * <span class="number">8</span>, block_rows * <span class="number">8</span>),</span><br><span class="line">                resample=Image.Resampling.NEAREST</span><br><span class="line">            )</span><br><span class="line">            img.save(out_dir / <span class="string">f&quot;c<span class="subst">&#123;channel&#125;</span>_u<span class="subst">&#123;u&#125;</span>_v<span class="subst">&#123;v&#125;</span>.png&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;已输出到&quot;</span>, out_dir)</span><br></pre></td></tr></table></figure>
+<p>重点查看：</p>
+<ul>
+<li>DC 平面 <code>(0,0)</code>：类似缩小的灰度图；</li>
+<li>高频平面：通常是噪声或边缘；</li>
+<li>如果某个 <code>(u,v)</code> 平面出现可见文字、二维码、井字格或异常规则图案，就说明信息在 DCT 频率域而不是普通的像素通道。</li>
+</ul>
+<h3><span id="66-自定义-dct-系数-lsb-提取"> 6.6 自定义 DCT 系数 LSB 提取</span></h3>
+<p>简单 CTF 自定义题常见的编码规则是：</p>
+<ol>
+<li>选取一个通道的 8×8 块；</li>
+<li>按块顺序读取每个块的量化 DCT 系数；</li>
+<li>排除 DC、排除 0、排除绝对值 ≤ 1 的系数；</li>
+<li>取绝对值的最低有效位，即 <code>abs(coeff) &amp; 1</code>；</li>
+<li>8 位一组还原字节；</li>
+<li>可能使用 MSB-first 或 LSB-first。</li>
+</ol>
+<p>可以先用下面的脚本枚举最常见组合，观察输出中的可打印字符和文件魔数：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> pathlib <span class="keyword">import</span> Path</span><br><span class="line"><span class="keyword">import</span> jpegio <span class="keyword">as</span> jio</span><br><span class="line"><span class="keyword">import</span> numpy <span class="keyword">as</span> np</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">pack_bits</span>(<span class="params">bits, lsb_first=<span class="literal">False</span></span>):</span><br><span class="line">    bits = [<span class="built_in">int</span>(x) <span class="keyword">for</span> x <span class="keyword">in</span> bits]</span><br><span class="line">    out = <span class="built_in">bytearray</span>()</span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(bits) - <span class="number">7</span>, <span class="number">8</span>):</span><br><span class="line">        chunk = bits[i:i + <span class="number">8</span>]</span><br><span class="line">        <span class="keyword">if</span> lsb_first:</span><br><span class="line">            chunk = chunk[::-<span class="number">1</span>]</span><br><span class="line">        value = <span class="number">0</span></span><br><span class="line">        <span class="keyword">for</span> bit <span class="keyword">in</span> chunk:</span><br><span class="line">            value = (value &lt;&lt; <span class="number">1</span>) | bit</span><br><span class="line">        out.append(value)</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">bytes</span>(out)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">candidate_bits</span>(<span class="params">coeffs, mode</span>):</span><br><span class="line">    <span class="keyword">if</span> mode == <span class="string">&quot;all&quot;</span>:</span><br><span class="line">        values = coeffs</span><br><span class="line">    <span class="keyword">elif</span> mode == <span class="string">&quot;nonzero&quot;</span>:</span><br><span class="line">        values = coeffs[coeffs != <span class="number">0</span>]</span><br><span class="line">    <span class="keyword">elif</span> mode == <span class="string">&quot;abs_gt1&quot;</span>:</span><br><span class="line">        values = coeffs[np.<span class="built_in">abs</span>(coeffs) &gt; <span class="number">1</span>]</span><br><span class="line">    <span class="keyword">else</span>:</span><br><span class="line">        <span class="keyword">raise</span> ValueError(mode)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> ((np.<span class="built_in">abs</span>(values) &amp; <span class="number">1</span>) != <span class="number">0</span>).astype(np.uint8)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">jpeg = jio.read(<span class="string">&quot;work.jpg&quot;</span>)</span><br><span class="line">out_dir = Path(<span class="string">&quot;dct_lsb_candidates&quot;</span>)</span><br><span class="line">out_dir.mkdir(exist_ok=<span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">for</span> ch, arr <span class="keyword">in</span> <span class="built_in">enumerate</span>(jpeg.coef_arrays):</span><br><span class="line">    a = np.asarray(arr)</span><br><span class="line">    <span class="comment"># jpegio 常见布局为 (block_rows, block_cols, 8, 8)</span></span><br><span class="line">    blocks = a.reshape(-<span class="number">1</span>, <span class="number">8</span>, <span class="number">8</span>)</span><br><span class="line">    coeffs_all = blocks.reshape(-<span class="number">1</span>, <span class="number">64</span>)</span><br><span class="line">    coeffs_no_dc = coeffs_all[:, <span class="number">1</span>:]       <span class="comment"># 去掉每个块的第 1 个系数 (u=0,v=0)</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> include_dc <span class="keyword">in</span> (<span class="literal">False</span>, <span class="literal">True</span>):</span><br><span class="line">        coeffs = coeffs_all.ravel() <span class="keyword">if</span> include_dc <span class="keyword">else</span> coeffs_no_dc.ravel()</span><br><span class="line">        <span class="keyword">for</span> mode <span class="keyword">in</span> (<span class="string">&quot;all&quot;</span>, <span class="string">&quot;nonzero&quot;</span>, <span class="string">&quot;abs_gt1&quot;</span>):</span><br><span class="line">            bits = candidate_bits(coeffs, mode)</span><br><span class="line">            <span class="keyword">for</span> lsb_first <span class="keyword">in</span> (<span class="literal">False</span>, <span class="literal">True</span>):</span><br><span class="line">                data = pack_bits(bits, lsb_first=lsb_first)</span><br><span class="line">                label = <span class="string">f&quot;c<span class="subst">&#123;ch&#125;</span>_<span class="subst">&#123;<span class="string">&#x27;withdc&#x27;</span> <span class="keyword">if</span> include_dc <span class="keyword">else</span> <span class="string">&#x27;nodc&#x27;</span>&#125;</span>_<span class="subst">&#123;mode&#125;</span>_<span class="subst">&#123;<span class="string">&#x27;lsb&#x27;</span> <span class="keyword">if</span> lsb_first <span class="keyword">else</span> <span class="string">&#x27;msb&#x27;</span>&#125;</span>&quot;</span></span><br><span class="line">                (out_dir / <span class="string">f&quot;<span class="subst">&#123;label&#125;</span>.bin&quot;</span>).write_bytes(data)</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;label&#125;</span>: <span class="subst">&#123;data[:<span class="number">64</span>]!r&#125;</span>&quot;</span>)</span><br></pre></td></tr></table></figure>
+<p>实际题目还可能需要调整：</p>
+<ul>
+<li><strong>通道顺序</strong>：只取 Y，或者分别试 R/G/B（JPEG 内部更常见的是 YCbCr）。</li>
+<li><strong>块顺序</strong>：行优先、列优先，或按扫描段/伪随机顺序。</li>
+<li><strong>块内顺序</strong>：自然 8×8 顺序或 ZigZag 顺序。</li>
+<li><strong>位序</strong>：每 8 位的 MSB-first 与 LSB-first。</li>
+<li><strong>负系数</strong>：使用 <code>abs(c) &amp; 1</code> 还是 <code>c &amp; 1</code>；多数情况下绝对值和原值奇偶相同。</li>
+<li><strong>过滤规则</strong>：不跳过、跳过 0、跳过 ±1、只取 AC；JPEG 隐写工具通常会特意跳过某些系数。</li>
+<li><strong>比特编码</strong>：取系数奇偶、是否为 0、正负号，或取多个系数做异或。</li>
+</ul>
+<p>如果提取结果出现 <code>PK\x03\x04</code>、<code>\x89PNG</code>、<code>flag&#123;</code>、<code>CTF&#123;</code>、<code>NSSCTF&#123;</code> 或大量可打印字符，再继续检查文件头、长度、异或和后续编码。</p>
+<h3><span id="67-dct-系数中常见的非-lsb-编码"> 6.7 DCT 系数中常见的非 LSB 编码</span></h3>
+<p>除了直接取最低位，还常见：</p>
+<ol>
+<li>
+<p><strong>非零/零模式</strong>：把 <code>coeff == 0</code> 视为 0，把 <code>coeff != 0</code> 视为 1；或者把 <code>abs(coeff) &gt;= 2</code> 视为 1。</p>
+</li>
+<li>
+<p><strong>符号编码</strong>：正系数/负系数表示 0/1。</p>
+</li>
+<li>
+<p><strong>幅度编码</strong>：取 <code>abs(coeff) % 2</code>、<code>abs(coeff) % 4</code> 的低 2 位。</p>
+</li>
+<li>
+<p><strong>差值编码</strong>：比较相邻系数或相邻块的同一频率位置。</p>
+</li>
+<li>
+<p><strong>量化表参与运算</strong>：<code>coeff % 2</code> 或 <code>coeff // Q</code> 后再取奇偶。</p>
+</li>
+<li>
+<p><strong>矩阵分块</strong>：每 8×8 块只取某个固定位置，例如只取 <code>(3,3)</code> 或高频位置。</p>
+</li>
+<li>
+<p><strong>隐写公式</strong>：若题目给出系数修改公式，通常可直接写逆运算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">原系数 c，消息位 b</span><br><span class="line">若 c 的绝对值最低位不等于 b：</span><br><span class="line">    将 c 按题目规定的方向 ±1</span><br></pre></td></tr></table></figure>
+<p>提取时不要只照抄“LSB”，应先确认题目是按 <code>abs(c) &amp; 1</code> 还是按带符号整数编码。</p>
+</li>
+</ol>
+<h3><span id="68-huffman熵编码层"> 6.8 Huffman/熵编码层</span></h3>
+<p>在极少数高级题中，隐写发生在熵编码层：</p>
+<ul>
+<li>改写 DHT 中的 Huffman 表，使某些符号映射到不同码字；</li>
+<li>利用 Huffman 码字的未使用组合或填充位；</li>
+<li>修改 DRI/RST 间隔，在重启标记之间分块编码；</li>
+<li>在 EOI 前插入不参与图像显示的额外标记；</li>
+<li>对熵流本身做异或、反转或重排。</li>
+</ul>
+<p>这类题通常需要：</p>
+<ol>
+<li>用 <code>jpeg_parse.py</code> 找到每个 SOS、DHT、DQT、DRI 的精确偏移；</li>
+<li>用 <code>jpeginfo -c</code>、JPEGsnoop 或 <code>jpegio</code> 确认文件是否仍可正常解码；</li>
+<li>将熵编码数据单独提取，按 JPEG 的 Huffman 表解码为 DCT 系数，再检查异常；</li>
+<li>对照题目源码；没有源码时，先判断是否存在标准工具（Steghide/OutGuess/F5/JPHide）的痕迹，再考虑自定义码字统计。</li>
+</ol>
+<h2><span id="7-专用工具与命令速查"> 7. 专用工具与命令速查</span></h2>
+<h3><span id="71-steghide"> 7.1 Steghide</span></h3>
+<p>Steghide 支持 JPEG、BMP、WAV、AU 等载体，支持密码、压缩和加密。常见命令：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 查看嵌入信息</span></span><br><span class="line">steghide info work.jpg</span><br><span class="line"></span><br><span class="line"><span class="comment"># 使用已知密码提取</span></span><br><span class="line">steghide extract -sf work.jpg -p <span class="string">&#x27;password&#x27;</span> -xf extracted.bin -f</span><br><span class="line"></span><br><span class="line"><span class="comment"># 空密码</span></span><br><span class="line">steghide extract -sf work.jpg -p <span class="string">&#x27;&#x27;</span> -xf extracted.bin -f</span><br></pre></td></tr></table></figure>
+<p>若提示需要确认覆盖，<code>-f</code> 强制覆盖输出文件。提取结果可能是原文，也可能是压缩/加密后的二进制，继续运行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">file extracted.bin</span><br><span class="line">xxd -g1 -l 64 extracted.bin</span><br><span class="line">strings -a -n 4 extracted.bin</span><br></pre></td></tr></table></figure>
+<p>Steghide 的容量和提取结果依赖嵌入时的选项，不要只看 <code>steghide info</code> 是否能显示出完整文件名。</p>
+<h3><span id="72-stegseeksteghide-密码爆破"> 7.2 Stegseek：Steghide 密码爆破</span></h3>
+<p>Stegseek 是专门针对 Steghide 的高速密码破解/提取工具：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">stegseek work.jpg /usr/share/wordlists/rockyou.txt</span><br></pre></td></tr></table></figure>
+<p>成功时通常会输出 <code>work.jpg.out</code> 之类的提取文件。若已知道密码，可以直接：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">stegseek work.jpg -p <span class="string">&#x27;password&#x27;</span></span><br></pre></td></tr></table></figure>
+<p>注意：Stegseek 只针对 Steghide，<strong>不能</strong>用来破解 F5、OutGuess、JPHide。</p>
+<h3><span id="73-outguess"> 7.3 OutGuess</span></h3>
+<p>OutGuess 直接处理 JPEG 的 DCT 系数：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 无密码</span></span><br><span class="line">outguess -r work.jpg extracted.out</span><br><span class="line"></span><br><span class="line"><span class="comment"># 有密码</span></span><br><span class="line">outguess -k <span class="string">&#x27;password&#x27;</span> -r work.jpg extracted.out</span><br></pre></td></tr></table></figure>
+<p><code>-r</code> 表示读取/提取；若题目只给了图片并要求查找隐藏文本，这是需要优先尝试的工具之一。</p>
+<h3><span id="74-f5"> 7.4 F5</span></h3>
+<p>F5 常以 Java 工具流传，CTF 中常见的提取方式是：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">java -jar F5.jar x -p <span class="string">&#x27;password&#x27;</span> work.jpg extracted.txt</span><br></pre></td></tr></table></figure>
+<p>F5 的不同 fork 对 <code>e</code>/<code>x</code>、<code>-p</code>、<code>-m</code> 等参数可能有细微差异，执行前先运行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">java -jar F5.jar</span><br><span class="line">java -jar F5.jar -h</span><br></pre></td></tr></table></figure>
+<p>如果题目没有给密码，先尝试空密码、题目名、文件名、图片中文字、Exif 元数据和常见弱口令。</p>
+<h3><span id="75-jphide-jpseek"> 7.5 JPHide / JPSeek</span></h3>
+<p>JPHide 的嵌入端通常叫 <code>jphide</code>，提取端叫 <code>jpseek</code> 或 JPHS。它的历史实现多为 Windows 程序，Linux 上需要找兼容实现或自行编译。提取时通常交互输入密码：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">jpseek work.jpg extracted.txt</span><br></pre></td></tr></table></figure>
+<p>不同发行包的命令行格式不完全相同，使用前查看 <code>--help</code> 或 README；重点确认：</p>
+<ul>
+<li>输入图片参数；</li>
+<li>输出文件名参数；</li>
+<li>密码输入方式；</li>
+<li>是否需要指定旧版 JPHide 兼容模式。</li>
+</ul>
+<h3><span id="76-stegdetect-stegbreak"> 7.6 Stegdetect / Stegbreak</span></h3>
+<p>Stegdetect 可用于识别部分传统的 JPEG 隐写算法，Stegbreak 可用于字典攻击。它们是较老的 C 工具，在部分现代系统上需要源码编译，且有一定误报：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">stegdetect work.jpg</span><br><span class="line">stegbreak -f /usr/share/wordlists/rockyou.txt work.jpg</span><br></pre></td></tr></table></figure>
+<p><code>stegdetect</code> 的识别结果只能作为线索，不能代替实际提取；看到 <code>jphide</code>、<code>outguess</code>、<code>jsteg</code>、<code>f5</code> 等提示后，再选择对应的提取器。</p>
+<h3><span id="77-其他常用工具"> 7.7 其他常用工具</span></h3>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exiftool</code></td>
+<td>读取、提取 EXIF/XMP/ICC/GPS/缩略图等元数据</td>
+</tr>
+<tr>
+<td><code>binwalk</code></td>
+<td>查找并递归提取文件内嵌文件</td>
+</tr>
+<tr>
+<td><code>foremost</code>、<code>scalpel</code></td>
+<td>按文件签名进行 carving</td>
+</tr>
+<tr>
+<td><code>file</code></td>
+<td>根据魔数判断文件类型</td>
+</tr>
+<tr>
+<td><code>xxd</code>、<code>hexdump</code>、010 Editor</td>
+<td>查看和修改十六进制</td>
+</tr>
+<tr>
+<td><code>strings</code></td>
+<td>提取可打印字符串，支持 UTF-16LE/BE</td>
+</tr>
+<tr>
+<td><code>jpeginfo</code></td>
+<td>检查 JPEG 完整性和结构</td>
+</tr>
+<tr>
+<td><code>identify</code>（ImageMagick）</td>
+<td>查看图片尺寸、通道、EXIF 和色彩信息</td>
+</tr>
+<tr>
+<td><code>jpegtran</code></td>
+<td>无损变换 JPEG；<strong>不要用它重写原始证据</strong></td>
+</tr>
+<tr>
+<td><code>jpegoptim</code></td>
+<td>重压缩/优化 JPEG；会改变 DCT 数据，仅适用于副本</td>
+</tr>
+<tr>
+<td><code>Pillow</code>、<code>NumPy</code></td>
+<td>解码像素、位平面、通道差异</td>
+</tr>
+<tr>
+<td><code>jpegio</code></td>
+<td>读取量化后的 DCT 系数和量化表</td>
+</tr>
+<tr>
+<td><code>StegSolve</code>、<code>AperiSolve</code></td>
+<td>交互式图像滤镜、位平面和自动分析</td>
+</tr>
+<tr>
+<td><code>stegoveritas</code></td>
+<td>多工具汇总型图像取证扫描</td>
+</tr>
+<tr>
+<td><code>CyberChef</code></td>
+<td>Base64、Hex、XOR、URL、压缩数据等后续解码</td>
+</tr>
+<tr>
+<td><code>JPEGsnoop</code></td>
+<td>查看 JPEG 标记、量化表、Huffman 表、缩略图和压缩签名</td>
+</tr>
+<tr>
+<td><code>StegOnline</code></td>
+<td>在线上传图片查看通道/位平面/滤镜</td>
+</tr>
+</tbody>
+</table>
+<p>在线工具适合公开 CTF 图片；涉及私有文件时优先使用本地工具，避免上传原始证据。</p>
+<h2><span id="8-推荐的综合解题顺序"> 8. 推荐的综合解题顺序</span></h2>
+<p>下面按“成本低到成本高”排序。遇到明显提示时可以直接跳到对应步骤。</p>
+<ol>
+<li>
+<p><strong>保留原件</strong>：复制、计算哈希，不要在原始文件上操作。</p>
+</li>
+<li>
+<p><strong>看文件头和文件尾</strong>：<code>xxd</code> 确认 SOI/EOI；<code>file</code> 确认真实类型；检查 EOI 之后的数据。</p>
+</li>
+<li>
+<p><strong>看元数据</strong>：<code>exiftool -a -u -g1</code>；提取 EXIF 缩略图、XMP、ICC、COM、APP13。</p>
+</li>
+<li>
+<p><strong>找内嵌文件</strong>：<code>binwalk</code>、<code>foremost</code>、<code>strings -a -n 4</code>、UTF-16 字符串。</p>
+</li>
+<li>
+<p><strong>检查 JPEG 结构</strong>：<code>jpeginfo -c</code>、<code>python3 jpeg_parse.py work.jpg</code>；确认是否存在多个 SOI/EOI、异常段或多个 SOS。</p>
+</li>
+<li>
+<p><strong>尝试传统工具</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">steghide info work.jpg</span><br><span class="line">outguess -r work.jpg outguess.bin</span><br><span class="line">stegdetect work.jpg</span><br></pre></td></tr></table></figure>
+<p>有密码提示时，再尝试 OutGuess <code>-k</code>、F5、JPHide 和 Stegseek。</p>
+</li>
+<li>
+<p><strong>看像素层</strong>：StegSolve / AperiSolve / 自写 Pillow 位平面和通道差异。</p>
+</li>
+<li>
+<p><strong>看 DCT 层</strong>：<code>jpegio</code> 查看 <code>coef_arrays</code>、量化表、每个频率平面和系数 LSB。</p>
+</li>
+<li>
+<p><strong>根据线索继续解码</strong>：把候选数据交给 <code>file</code>、<code>xxd</code>、<code>strings</code>、Base64/Hex、XOR、压缩库或归档工具。</p>
+</li>
+</ol>
+<h3><span id="81-一个简单的判断树"> 8.1 一个简单的判断树</span></h3>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">图片打不开/残缺</span><br><span class="line">├── 没有 FFD8：修复/寻找 SOI</span><br><span class="line">├── 没有 FFD9：检查截断并尝试补 EOI</span><br><span class="line">├── 宽高异常：检查 SOF width/height</span><br><span class="line">└── 标记长度越界：人工解析并修复段长度</span><br><span class="line"></span><br><span class="line">图片能打开</span><br><span class="line">├── EOI 后还有数据 → binwalk/foremost/多态文件</span><br><span class="line">├── APP/COM 有异常 → exiftool/字符串/缩略图/ICC/IPTC</span><br><span class="line">├── 画面有极浅或异色信息 → 位平面/通道/色阶</span><br><span class="line">├── 有密码或提到工具名 → Steghide/OutGuess/F5/JPHide</span><br><span class="line">└── 提到 8×8/DCT/量化 → jpegio/DQT/系数平面</span><br></pre></td></tr></table></figure>
+<h2><span id="9-常见陷阱"> 9. 常见陷阱</span></h2>
+<ol>
+<li><strong>重保存破坏隐写</strong>：任何会重新编码 JPEG 的操作都可能把 DCT 系数全部改写。优先在副本上实验。</li>
+<li><strong>把 JPEG 当 PNG 用 <code>zsteg</code></strong>：<code>zsteg</code> 不是 JPEG DCT 提取器。</li>
+<li><strong>只查 EXIF 标准字段</strong>：XMP、COM、ICC、APP13、未知 APPn 都可能藏着数据。</li>
+<li><strong>只看到第一个 EOI</strong>：EOI 后可能还有 ZIP、文本或第二张 JPEG。</li>
+<li><strong><code>strings</code> 默认阈值太高</strong>：短 flag、短密码可能少于 4 个字符，使用 <code>-n 4</code>，并同时检查 UTF-16LE/BE。</li>
+<li><strong>把 <code>stegdetect</code> 的结果当成结论</strong>：它存在误报/漏报，应该配合实际提取验证。</li>
+<li><strong>认为 Stegseek 能解所有 JPEG 隐写</strong>：它只针对 Steghide。</li>
+<li><strong>直接用简单 LSB 脚本提取却得到乱码</strong>：JPEG 常见的是 F5、OutGuess、JPHide、Steghide 或自定义 DCT 编码，需要确认工具和系数选择规则。</li>
+<li><strong>忘记处理负系数</strong>：<code>abs(c) &amp; 1</code> 与 <code>c &amp; 1</code> 在奇偶性上通常一致，但符号编码、±1、绝对值方向会影响结果。</li>
+<li><strong>忘记检查文件魔数</strong>：候选二进制先跑 <code>file</code> 和 <code>xxd</code>，不要直接转为 UTF-8 文本。</li>
+<li><strong>忽略文件时间、文件名、段顺序</strong>：题目可能把密码或坐标放在这些“非内容”字段中。</li>
+<li><strong>使用 <code>jpegoptim</code>、<code>jpegtran</code> 或画图软件处理原件</strong>：它们可能重写 JPEG 结构或量化表。</li>
+</ol>
+<h2><span id="10-参考资料与检索方向"> 10. 参考资料与检索方向</span></h2>
+<ul>
+<li>JPEG 标准：ITU-T Recommendation T.81 / ISO/IEC 10918-1，JPEG 图像编码与压缩规范。</li>
+<li>题面提示视频：<a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1H2421F7sg/">https://www.bilibili.com/video/BV1H2421F7sg/</a>。</li>
+<li>Steghide 官方文档：<a target="_blank" rel="noopener" href="https://steghide.sourceforge.net/">https://steghide.sourceforge.net/</a>。</li>
+<li>OutGuess 官方项目：<a target="_blank" rel="noopener" href="https://www.outguess.org/">https://www.outguess.org/</a>。</li>
+<li>F5 隐写算法原始论文：Andreas Westfeld, <em>F5—A Steganographic Algorithm: High Capacity Despite Better Steganalysis</em>, Information Hiding, 2001。</li>
+<li>Niels Provos, <em>Defending Against Statistical Steganalysis</em>, USENIX Security, 2001（OutGuess/统计隐写分析相关）。</li>
+<li>Stegseek 项目：<a target="_blank" rel="noopener" href="https://github.com/RickdeJager/stegseek">https://github.com/RickdeJager/stegseek</a>。</li>
+<li>AperiSolve 项目：<a target="_blank" rel="noopener" href="https://github.com/Zeecka/AperiSolve">https://github.com/Zeecka/AperiSolve</a>。</li>
+<li><code>jpegio</code>：用于在 Python 中读取和修改 JPEG 量化 DCT 系数及量化表。</li>
+<li>CTF Wiki：<a target="_blank" rel="noopener" href="https://ctf-wiki.org/misc/picture/introduction/">https://ctf-wiki.org/misc/picture/introduction/</a>。</li>
+</ul>
+<p>搜索工具或题解时，可以组合使用以下关键词：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">JPEG CTF 隐写</span><br><span class="line">JPEG DCT coefficient steganography</span><br><span class="line">JPEG quantization table steganography</span><br><span class="line">JPEG F5 OutGuess Steghide</span><br><span class="line">JPEG JPHide JPSeek JSteg</span><br><span class="line">JPEG 8x8 DCT coefficient LSB</span><br><span class="line">jpegio coef_arrays</span><br></pre></td></tr></table></figure>
+<p>最后提醒：JPEG 隐写题的关键不是把工具全部跑一遍，而是根据题干、文件名、结构异常和统计特征判断“信息更可能位于哪一层”，再把有限的时间投入到对应层次。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Astronomia001.github.io">Astronomia001</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://astronomia001.github.io/2024/07/01/JPEG/">http://astronomia001.github.io/2024/07/01/JPEG/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Astronomia001.github.io" target="_blank">承吾之志 战至顶峰</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/CTF/">CTF</a><a class="post-meta__tags" href="/tags/Misc/">Misc</a><a class="post-meta__tags" href="/tags/JPEG/">JPEG</a><a class="post-meta__tags" href="/tags/%E5%9B%BE%E7%89%87%E9%9A%90%E5%86%99/">图片隐写</a></div><div class="post-share"><div class="social-share" data-image="/img/konami2026ending.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2024/07/03/python%E5%AD%A6%E4%B9%A0%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="python学习（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">python学习（更新中）</div></div><div class="info-2"><div class="info-item-1">第一部分 python基础 数据类型和变量  整数 浮点数 布尔值：True、False  布尔值可以用and、or、not运算   空值：None（特殊值，不是0） 字符串  以单引号’或双引号&quot;括起来的任意文本，比如’abc’，&quot;xyz&quot;等等 转义字符？  是什么 为什么要转义字符？ ‘’‘print(‘I’m ok.’)’’’ ‘’‘print(’\\t\’)’’’   多行字符  ‘’‘print(’’‘hello,\nworld’’’)’’’   r  ‘’‘print(r’’‘hello,\nworld’’’) ‘’'的区别      1.print函数 1.0使用方式： 把要输出的内容放在()内。 例如： 1print(90) # 输出的是数字 12a=50print(a) # 输出的是变量的值 123a=1b=3print(a+b) # 输出的是运算结果 12print(&#x27;没有网络安全，就没有国家安全&#x27;) # 输出的是字符串# 需要注意的是，字符串还可以放在&#x27;&#x27;&#x27;与&#x27;&#x2...</div></div></div></a><a class="pagination-related" href="/2024/06/30/PHP%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/" title="PHP反序列化（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">PHP反序列化（更新中）</div></div><div class="info-2"><div class="info-item-1"> 前言 PHP 的 serialize() 和 unserialize() 用于在字符串与 PHP 值之间转换，本身并不是漏洞。真正的风险在于：当攻击者可以控制传给 unserialize() 的字符串时，他就能决定“重建哪个类的对象”以及“对象的属性是什么”。如果应用里存在合适的类，反序列化过程中自动调用的魔术方法就可能把这些属性送进 eval()、include()、system()、文件操作或数据库查询等危险位置。 因此，PHP 反序列化漏洞通常不是某一个函数单独造成的，而是下面这条链的组合： 1可控输入 → unserialize() → 魔术方法自动触发 → POP 链 → 危险操作 CTF 中常见的考点也因此分为：寻找可控入口、从源码中拼接 POP 链、绕过 __wakeup() 或字符串过滤、构造 Phar/Session 触发条件，以及复用框架已有的组件链。  本文的代码和 payload 仅用于本地实验、CTF 靶场和已获授权的安全测试。   一、PHP 序列化基础  1.1 序列化格式 先记住最基础的格式：类型标识、长度和内容。字符串的长度单位是字节，不是字符...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/28/SSRF/" title="SSRF（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-28</div><div class="info-item-2">SSRF（更新中）</div></div><div class="info-2"><div class="info-item-1"> 前言 SSRF（Server-Side Request Forgery，服务端请求伪造）是指攻击者能够影响服务器发出的网络请求，使服务器替自己访问原本无法直接访问的资源。 常见场景包括：  图片 URL 加载、远程头像下载； URL 预览、RSS 抓取、Webhook 回调； 网页截图、PDF 生成、链接检查； 代理接口、文件下载接口； 导入远程文件、解析外部 XML 或 SVG； 后台健康检查、内网服务探测。  服务器通常处于比浏览器更靠近内部网络的位置。一个看似普通的“帮我请求这个 URL”功能，可能被用来访问 127.0.0.1、内网管理后台、云实例元数据服务或其他受信任的内部接口。  本文的测试对象仅限本地靶场、CTF 和已获授权的系统。   一、SSRF 的形成与分类  1.1 形成原因 危险代码通常长这样： 123$url = $_GET[&#x27;url&#x27;];$response = file_get_contents($url);echo $response; 或者： 123456$url = $_GET[&#x27;url&#x27;];$ch = ...</div></div></div></a><a class="pagination-related" href="/2026/12/28/XXE/" title="XXE（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-28</div><div class="info-item-2">XXE（更新中）</div></div><div class="info-2"><div class="info-item-1"> 前言 XXE（XML External Entity Injection，XML 外部实体注入）是指 XML 解析器在校验或解析用户可控的 XML 时，处理了外部实体声明，从而读取服务器文件、发起服务端请求或造成其他影响。 XML 文档可以使用 DTD（Document Type Definition，文档类型定义）声明实体。实体可以是内部字符串，也可以指向外部资源： 1234&lt;!DOCTYPE root [  &lt;!ENTITY xxe SYSTEM &quot;file:///etc/passwd&quot;&gt;]&gt;&lt;root&gt;&amp;xxe;&lt;/root&gt; 如果 XML 解析器允许加载外部实体，并把解析结果放入应用输出或错误信息中，&amp;xxe; 就可能被替换为服务器上的文件内容。 XXE 的常见影响包括：  读取服务器本地文件； 以服务器身份发起 HTTP 请求，形成 SSRF； 在盲场景下通过外部 DTD 把数据带到攻击者控制的服务器； 解析器错误信息中泄漏文件路径或内容； 通过实体扩展造成拒绝服务； 在特定环境中结合...</div></div></div></a><a class="pagination-related" href="/2024/06/04/%E5%B8%B8%E8%A7%81RSA%E8%A7%A3%E5%AF%86/" title="常见RSA解密"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-06-04</div><div class="info-item-2">常见RSA解密</div></div><div class="info-2"><div class="info-item-1">常见RSA解密脚本 1.已知c,n,r,p,q 例题：[LitCTF2023] 1234567891011121314151617import gmpy2from Crypto.Util.number import long_to_bytes  q = 189239861511125143212536989589123569301p = 386123125371923651191219869811293586459 e = 65537c = 28767758880940662779934612526152562406674613203406706867456395986985664083182n = q*pd = gmpy2.invert(e, (p - 1) * (q - 1))print(&quot;d=&quot;,d)m = pow(c, d, n)print(m)print(long_to_bytes(m)) </div></div></div></a><a class="pagination-related" href="/2024/08/23/%E6%BC%8F%E6%B4%9E%E6%89%AB%E6%8F%8F/" title="漏洞扫描"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-23</div><div class="info-item-2">漏洞扫描</div></div><div class="info-2"><div class="info-item-1">前言 漏洞扫描是一种自动化的网络安全评估方法，旨在检测计算机系统、网络或网络应用程序中的安全漏洞。其基本目的是帮助组织识别和评估可能被黑客利用的安全缺陷，从而及时采取措施进行修复，以保护信息系统的安全。以下是漏洞扫描的几个关键点：   扫描过程：   信息收集：收集目标系统的相关信息，如操作系统类型、开放的服务和端口等。   检测识别：根据收集的信息，检测系统中可能存在的已知漏洞。   评估分析：分析检测到的漏洞，评估其可能对系统安全造成的影响。   报告生成：生成详细的扫描报告，列出发现的漏洞和推荐的安全加固措施。     扫描类型：   网络扫描：检测网络中的设备和服务，如防火墙、路由器、交换机等。   主机扫描：针对单个主机进行深入的漏洞检测。   应用程序扫描：专注于Web应用程序或软件中的安全漏洞。     用途：   合规性要求：许多行业标准和法规要求定期进行漏洞扫描。   风险管理：帮助组织了解其面临的安全风险，并进行优先级排序。   安全加固：通过识别和修复漏洞来增强系统的安全性。     通过定期的漏洞扫描，组织可以及时发现并修复安全漏洞，降低被攻击的风险，是维...</div></div></div></a><a class="pagination-related" href="/2024/08/13/HTTP%E8%AF%B7%E6%B1%82%E5%8F%8ABurp%20Suite%E7%9A%84%E4%BD%BF%E7%94%A8%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="HTTP请求及Burp Suite的使用（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-08-13</div><div class="info-item-2">HTTP请求及Burp Suite的使用（更新中）</div></div><div class="info-2"><div class="info-item-1">前言 HTTP请求是客户端（通常是用户的网页浏览器）与服务器之间进行通信的一种方式。它遵循超文本传输协议（HTTP, Hypertext Transfer Protocol）的标准，用于在Web上传输数据。 以下是HTTP请求的基本组成部分和过程： 1. HTTP请求的组成部分 一个HTTP请求通常包含以下几个部分：   请求行：包括请求方法、URL和HTTP版本。   请求头（Headers）：包含关于客户端环境和请求本身的信息，例如用户代理、内容类型、接受类型等。   空行：请求头和请求体之间必须有一个空行。   请求体（Body）：包含要发送给服务器的数据，不是所有请求都有请求体。   2. HTTP请求方法 以下是一些常见的HTTP请求方法：   GET：请求指定的资源。   POST：向服务器提交数据，通常用于提交表单或上传文件。   PUT：更新服务器上的资源。   DELETE：删除服务器上的资源。   HEAD：类似于GET请求，但服务器不会返回请求体，只返回响应头。   OPTIONS：用于描述目标资源的通信选项。   PATCH：用于对资源进行部分更新。   ...</div></div></div></a><a class="pagination-related" href="/2024/06/30/PHP%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96/" title="PHP反序列化（更新中）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-06-30</div><div class="info-item-2">PHP反序列化（更新中）</div></div><div class="info-2"><div class="info-item-1"> 前言 PHP 的 serialize() 和 unserialize() 用于在字符串与 PHP 值之间转换，本身并不是漏洞。真正的风险在于：当攻击者可以控制传给 unserialize() 的字符串时，他就能决定“重建哪个类的对象”以及“对象的属性是什么”。如果应用里存在合适的类，反序列化过程中自动调用的魔术方法就可能把这些属性送进 eval()、include()、system()、文件操作或数据库查询等危险位置。 因此，PHP 反序列化漏洞通常不是某一个函数单独造成的，而是下面这条链的组合： 1可控输入 → unserialize() → 魔术方法自动触发 → POP 链 → 危险操作 CTF 中常见的考点也因此分为：寻找可控入口、从源码中拼接 POP 链、绕过 __wakeup() 或字符串过滤、构造 Phar/Session 触发条件，以及复用框架已有的组件链。  本文的代码和 payload 仅用于本地实验、CTF 靶场和已获授权的安全测试。   一、PHP 序列化基础  1.1 序列化格式 先记住最基础的格式：类型标识、长度和内容。字符串的长度单位是字节，不是字符...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Astronomia001</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">18</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">5</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">1.</span> <span class="toc-text"> 0. 开始解题前的原则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">2.</span> <span class="toc-text"> 1. JPEG 基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.1.</span> <span class="toc-text"> 1.1 JPEG 的压缩流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.2.</span> <span class="toc-text"> 1.2 JPEG 文件结构</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">2.3.</span> <span class="toc-text"> 1.3 JPEG 分段解析脚本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">3.</span> <span class="toc-text"> 2. 通用排查流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">4.</span> <span class="toc-text"> 3. 文件容器与文件结构隐写</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">4.1.</span> <span class="toc-text"> 3.1 文件头、文件尾和截断</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">4.2.</span> <span class="toc-text"> 3.2 EOI 后附加数据与图片多态文件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">4.3.</span> <span class="toc-text"> 3.3 同一张图里嵌套多张 JPEG</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">4.4.</span> <span class="toc-text"> 3.4 修改 SOF 宽高</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">4.5.</span> <span class="toc-text"> 3.5 渐进式 JPEG、扫描段和标记级隐写</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">5.</span> <span class="toc-text"> 4. 元数据与 APP&#x2F;COM 标记段</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.1.</span> <span class="toc-text"> 4.1 EXIF</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.2.</span> <span class="toc-text"> 4.2 Exif 缩略图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.3.</span> <span class="toc-text"> 4.3 XMP</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.4.</span> <span class="toc-text"> 4.4 JPEG COM 注释段</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.5.</span> <span class="toc-text"> 4.5 ICC 配置文件（APP2）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.6.</span> <span class="toc-text"> 4.6 Photoshop &#x2F; IPTC &#x2F; 8BIM（APP13）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">5.7.</span> <span class="toc-text"> 4.7 APP0、APP14 及数值字段</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">6.</span> <span class="toc-text"> 5. 解码像素与视觉隐写</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">6.1.</span> <span class="toc-text"> 5.1 StegSolve 类滤镜</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">6.2.</span> <span class="toc-text"> 5.2 使用 Pillow&#x2F;NumPy 分位平面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">6.3.</span> <span class="toc-text"> 5.3 可见但难辨的内容</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">7.</span> <span class="toc-text"> 6. DCT 系数、量化表和 JPEG 专用隐写</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.1.</span> <span class="toc-text"> 6.1 为什么 DCT 系数适合藏数据</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.2.</span> <span class="toc-text"> 6.2 量化表（DQT）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.3.</span> <span class="toc-text"> 6.3 JSteg、F3&#x2F;F4、F5、OutGuess、Steghide、JPHide</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.4.</span> <span class="toc-text"> 6.4 用 jpegio 查看 DCT 系数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.5.</span> <span class="toc-text"> 6.5 查看每一个 DCT 频率平面</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.6.</span> <span class="toc-text"> 6.6 自定义 DCT 系数 LSB 提取</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.7.</span> <span class="toc-text"> 6.7 DCT 系数中常见的非 LSB 编码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">7.8.</span> <span class="toc-text"> 6.8 Huffman&#x2F;熵编码层</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">8.</span> <span class="toc-text"> 7. 专用工具与命令速查</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.1.</span> <span class="toc-text"> 7.1 Steghide</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.2.</span> <span class="toc-text"> 7.2 Stegseek：Steghide 密码爆破</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.3.</span> <span class="toc-text"> 7.3 OutGuess</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.4.</span> <span class="toc-text"> 7.4 F5</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.5.</span> <span class="toc-text"> 7.5 JPHide &#x2F; JPSeek</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.6.</span> <span class="toc-text"> 7.6 Stegdetect &#x2F; Stegbreak</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">8.7.</span> <span class="toc-text"> 7.7 其他常用工具</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">9.</span> <span class="toc-text"> 8. 推荐的综合解题顺序</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-number">9.1.</span> <span class="toc-text"> 8.1 一个简单的判断树</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">10.</span> <span class="toc-text"> 9. 常见陷阱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-number">11.</span> <span class="toc-text"> 10. 参考资料与检索方向</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/XXE/" title="XXE（更新中）">XXE（更新中）</a><time datetime="2026-12-28T05:03:00.000Z" title="发表于 2026-12-28 13:03:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/SSRF/" title="SSRF（更新中）">SSRF（更新中）</a><time datetime="2026-12-28T05:02:00.000Z" title="发表于 2026-12-28 13:02:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E6%BC%8F%E6%B4%9E%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="文件上传漏洞（更新中）">文件上传漏洞（更新中）</a><time datetime="2026-12-28T05:01:00.000Z" title="发表于 2026-12-28 13:01:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/XSS/" title="XSS（更新中）">XSS（更新中）</a><time datetime="2026-12-28T05:00:00.000Z" title="发表于 2026-12-28 13:00:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/19/%E8%81%9A%E7%B1%BB%E7%AE%97%E6%B3%95/" title="聚类算法">聚类算法</a><time datetime="2026-06-19T02:59:03.000Z" title="发表于 2026-06-19 10:59:03">2026-06-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/top_img.png);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By Astronomia001</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
