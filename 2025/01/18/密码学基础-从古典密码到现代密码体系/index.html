@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>密码学基础：从古典密码到现代密码体系 | 承吾之志 战至顶峰</title><meta name="author" content="Astronomia001"><meta name="copyright" content="Astronomia001"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="密码学不是“把字符串变得看不懂”的技巧，而是一套建立在明确威胁模型上的安全工具：加密保护机密性，哈希和消息认证码保护完整性，数字签名提供来源认证与不可否认性，密钥交换让双方在不安全信道上建立共享秘密。学习密码学，既要知道算法能做什么，也要知道它在什么条件下会失效。  本文涉及的古典密码、破解示例和 CTF 题型仅用于学习与授权测试。真实系统应使用经过审查的密码库和标准协议，不要自行设计算法或协议。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="密码学基础：从古典密码到现代密码体系">
+<meta property="og:url" content="http://astronomia001.github.io/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/index.html">
+<meta property="og:site_name" content="承吾之志 战至顶峰">
+<meta property="og:description" content="密码学不是“把字符串变得看不懂”的技巧，而是一套建立在明确威胁模型上的安全工具：加密保护机密性，哈希和消息认证码保护完整性，数字签名提供来源认证与不可否认性，密钥交换让双方在不安全信道上建立共享秘密。学习密码学，既要知道算法能做什么，也要知道它在什么条件下会失效。  本文涉及的古典密码、破解示例和 CTF 题型仅用于学习与授权测试。真实系统应使用经过审查的密码库和标准协议，不要自行设计算法或协议。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://astronomia001.github.io/img/konami2026ending.jpg">
+<meta property="article:published_time" content="2025-01-18T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T02:04:33.608Z">
+<meta property="article:author" content="Astronomia001">
+<meta property="article:tag" content="网络空间安全">
+<meta property="article:tag" content="密码学">
+<meta property="article:tag" content="古典密码">
+<meta property="article:tag" content="哈希">
+<meta property="article:tag" content="网络安全">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://astronomia001.github.io/img/konami2026ending.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "密码学基础：从古典密码到现代密码体系",
+  "url": "http://astronomia001.github.io/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/",
+  "image": "http://astronomia001.github.io/img/konami2026ending.jpg",
+  "datePublished": "2025-01-18T12:00:00.000Z",
+  "dateModified": "2026-12-31T02:04:33.608Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Astronomia001",
+      "url": "http://Astronomia001.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="http://astronomia001.github.io/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '密码学基础：从古典密码到现代密码体系',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="/lib/katex/katex.min.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/top_img.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/konami2026ending.jpg" alt="Logo"><span class="site-name">承吾之志 战至顶峰</span></a><a class="nav-page-title" href="/"><span class="site-name">密码学基础：从古典密码到现代密码体系</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">密码学基础：从古典密码到现代密码体系</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-01-18T12:00:00.000Z" title="发表于 2025-01-18 20:00:00">2025-01-18</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T02:04:33.608Z" title="更新于 2026-12-31 10:04:33">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/">网络空间安全</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>密码学不是“把字符串变得看不懂”的技巧，而是一套建立在明确威胁模型上的安全工具：加密保护机密性，哈希和消息认证码保护完整性，数字签名提供来源认证与不可否认性，密钥交换让双方在不安全信道上建立共享秘密。学习密码学，既要知道算法能做什么，也要知道它在什么条件下会失效。</p>
+<blockquote>
+<p>本文涉及的古典密码、破解示例和 CTF 题型仅用于学习与授权测试。真实系统应使用经过审查的密码库和标准协议，不要自行设计算法或协议。</p>
+</blockquote>
+<h2><span id="一-先明确安全目标">一、先明确安全目标</span></h2>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>解决的问题</th>
+<th>常用工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>机密性（Confidentiality）</td>
+<td>未授权者能否读到数据</td>
+<td>对称加密、公钥加密、混合加密</td>
+</tr>
+<tr>
+<td>完整性（Integrity）</td>
+<td>数据是否被篡改</td>
+<td>哈希、MAC、AEAD</td>
+</tr>
+<tr>
+<td>认证（Authentication）</td>
+<td>消息/身份是否真实</td>
+<td>HMAC、数字签名、证书</td>
+</tr>
+<tr>
+<td>不可否认性（Non-repudiation）</td>
+<td>发送方能否否认行为</td>
+<td>数字签名、可信时间戳</td>
+</tr>
+<tr>
+<td>可用性（Availability）</td>
+<td>服务是否可用</td>
+<td>访问控制、限流、抗 DoS，不能只靠密码学</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Kerckhoffs 原则</strong>：算法的安全性应只依赖于密钥的保密，而不是算法的保密。“隐藏算法”只能作为额外的防御层，不能作为唯一的安全保障。</p>
+<p>在开始分析一个密码系统前，先写清楚威胁模型：攻击者能窃听、篡改、重放、选择明文、选择密文吗？是否能接触设备？密钥如何产生、存储、轮换？没有威胁模型，就无法判断一个方案是否安全。</p>
+<h2><span id="二-古典密码理解频率和替换">二、古典密码：理解“频率”和“替换”</span></h2>
+<h3><span id="21-替换与移位">2.1 替换与移位</span></h3>
+<ul>
+<li><strong>凯撒密码</strong>：每个字母固定向后移动 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 位。密钥空间很小，枚举 25 种偏移即可。</li>
+<li><strong>单表替换</strong>：任意字母到字母的一一映射。密钥空间很大，但语言统计特征仍然保留。</li>
+<li><strong>维吉尼亚密码</strong>：多个凯撒密码按周期重复，密钥长度是关键参数；可以通过重合指数、频率分析等方法推断周期。</li>
+<li><strong>仿射密码</strong>：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mn>26</mn></mrow><annotation encoding="application/x-tex">E(x)=(ax+b)\bmod 26</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">26</span></span></span></span>，要求 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mn>26</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gcd(a,26)=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span style="margin-right:0.0139em;">g</span>cd</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">26</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>。可以用已知明文或枚举求解。</li>
+</ul>
+<p>单表替换的典型破解依据是字母频率：英文中 <code>e</code>、<code>t</code>、<code>a</code> 等出现频率高，常见双字母组合（<code>th</code>、<code>he</code>、<code>in</code>）和词形也有统计规律。中文或短文本的频率特征不明显，但长度、标点、空格和已知明文片段仍可能提供线索。</p>
+<h3><span id="22-置换与一次性密码本">2.2 置换与一次性密码本</span></h3>
+<ul>
+<li><strong>置换密码（Transposition）</strong>：不改变字母本身，只改变排列顺序，如栅栏密码、列置换；</li>
+<li><strong>一次性密码本（OTP）</strong>：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>P</mi><mo>⊕</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">C=P\oplus K</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊕</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span></span></span></span>，密钥与明文等长、真随机、只使用一次。理论上具有完善保密性，但密钥分发和存储成本极高，实际很难直接使用。</li>
+</ul>
+<p>如果同一个一次性密钥流被重复使用，两个密文异或后就会消去密钥，得到两个明文的异或结果。这种“重用”是现实协议中反复出现的致命错误——流密码、CTR 模式、AES-GCM 的 nonce 重用都属于同一类问题。</p>
+<h2><span id="三-现代密码学的基本分工">三、现代密码学的基本分工</span></h2>
+<h3><span id="31-对称密码">3.1 对称密码</span></h3>
+<p>加密和解密使用同一个密钥（或可以互相推导的密钥）。优点是速度快，适合大量数据；难点是密钥如何安全分发和管理。</p>
+<ul>
+<li><strong>分组密码</strong>：AES、SM4、Camellia 等，对固定长度数据块进行变换；</li>
+<li><strong>流密码</strong>：ChaCha20、RC4（已不安全）等，用密钥流与明文异或；</li>
+<li><strong>工作模式</strong>：分组密码需要配合 ECB、CBC、CTR、GCM 等模式使用，模式选择往往比算法本身更容易出错。</li>
+</ul>
+<h3><span id="32-公钥密码">3.2 公钥密码</span></h3>
+<p>加密和解密使用不同密钥：公钥可公开，私钥必须保密。它解决了密钥分发问题，也支撑了数字签名。</p>
+<ul>
+<li>RSA：基于大整数分解困难问题；</li>
+<li>Diffie-Hellman / ECDH：基于离散对数（或椭圆曲线离散对数）；</li>
+<li>ECC：在更短的密钥长度下提供与 RSA 相当的安全强度；</li>
+<li>签名算法：RSA-PSS、ECDSA、Ed25519、ML-DSA（后量子）等。</li>
+</ul>
+<p>实际系统通常采用<strong>混合加密</strong>：用公钥算法协商或加密一个临时对称密钥，再用对称算法加密数据。TLS 就是典型例子。</p>
+<h3><span id="33-哈希-mac-与-kdf">3.3 哈希、MAC 与 KDF</span></h3>
+<p>这三个概念经常被混用，但用途不同：</p>
+<ul>
+<li><strong>哈希函数</strong>：任意长度输入 → 固定长度输出，追求抗碰撞、抗第二原像、抗原像；</li>
+<li><strong>MAC（消息认证码）</strong>：带密钥的完整性/认证机制，例如 HMAC、Poly1305、CMAC；</li>
+<li><strong>KDF（密钥派生函数）</strong>：从密码或主密钥派生多个用途不同的密钥，例如 HKDF、PBKDF2、scrypt、Argon2id。</li>
+</ul>
+<p><strong>哈希不等于加密</strong>：哈希不可逆（设计目标），不能用于需要还原明文的场景。<strong>MAC 不等于哈希</strong>：MAC 有密钥，哈希没有。<strong>MAC 也不能替代数字签名</strong>：MAC 的双方共享同一个密钥，因此无法向第三方证明“一定是对方发的”。</p>
+<h2><span id="四-随机性密码系统最容易出错的地方">四、随机性：密码系统最容易出错的地方</span></h2>
+<p>密码学中的“随机”通常指密码学安全伪随机数生成器（CSPRNG），而不是时间的简单函数或普通编程语言里的伪随机函数。</p>
+<ul>
+<li>Python 中生成密钥、nonce、salt 应使用 <code>secrets</code> 模块或 <code>os.urandom</code>；</li>
+<li><code>random</code> 模块是统计意义上的伪随机，<strong>不能用于生成密钥、令牌或密码学 nonce</strong>；</li>
+<li>密钥、IV/nonce、salt 的用途不同，不能混用；nonce 重复、密钥复用、可预测的时间种子都可能导致严重漏洞；</li>
+<li>错误使用随机数在 CTF 中常表现为“固定种子”“时间戳种子”“两个签名共享 nonce”，在现实系统中则可能导致私钥泄露或明文恢复。</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> secrets</span><br><span class="line"></span><br><span class="line">key = secrets.token_bytes(<span class="number">32</span>)     <span class="comment"># 256 位密钥</span></span><br><span class="line">nonce = secrets.token_bytes(<span class="number">12</span>)   <span class="comment"># 96 位 nonce，适合 AES-GCM</span></span><br><span class="line">salt = secrets.token_bytes(<span class="number">16</span>)    <span class="comment"># 密码哈希的 salt</span></span><br></pre></td></tr></table></figure>
+<h2><span id="五-哈希函数与密码存储">五、哈希函数与密码存储</span></h2>
+<h3><span id="51-哈希函数的性质">5.1 哈希函数的性质</span></h3>
+<ul>
+<li><strong>抗原像</strong>：给定哈希值，很难找到原输入；</li>
+<li><strong>抗第二原像</strong>：给定输入，很难找到另一个具有相同哈希值的输入；</li>
+<li><strong>抗碰撞</strong>：很难找到任意两个不同输入具有相同哈希值。</li>
+</ul>
+<p>MD5、SHA-1 在碰撞抗性上已经被攻破，不应再用于数字签名、证书或需要抗碰撞的场景。SHA-256、SHA-512、SHA-3 等目前仍是主流的密码学哈希，但“安全”也要结合使用方式：例如把密码直接做一次 SHA-256，攻击者可以用 GPU 高速枚举。</p>
+<h3><span id="52-hmac-与完整性">5.2 HMAC 与完整性</span></h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> hashlib</span><br><span class="line"><span class="keyword">import</span> hmac</span><br><span class="line"><span class="keyword">import</span> secrets</span><br><span class="line"></span><br><span class="line">key = secrets.token_bytes(<span class="number">32</span>)</span><br><span class="line">message = <span class="string">b&quot;amount=100&amp;to=alice&quot;</span></span><br><span class="line"></span><br><span class="line">tag = hmac.new(key, message, hashlib.sha256).digest()</span><br><span class="line"><span class="built_in">print</span>(tag.<span class="built_in">hex</span>())</span><br><span class="line"></span><br><span class="line">tampered = <span class="string">b&quot;amount=1000&amp;to=alice&quot;</span></span><br><span class="line">bad_tag = hmac.new(key, tampered, hashlib.sha256).digest()</span><br><span class="line"><span class="built_in">print</span>(hmac.compare_digest(tag, bad_tag))  <span class="comment"># False</span></span><br></pre></td></tr></table></figure>
+<p>验证 MAC 时应使用恒定时间比较函数（如 <code>hmac.compare_digest</code>），不要直接使用 <code>==</code>，避免时序侧信道。</p>
+<h3><span id="53-密码存储">5.3 密码存储</span></h3>
+<p>密码存储不能使用普通哈希或可逆加密，应使用专门的<strong>密码哈希（password hashing / KDF）</strong>：</p>
+<ul>
+<li>为每个用户生成独立的随机 salt；</li>
+<li>使用 Argon2id、bcrypt、scrypt 或 PBKDF2 等工作量可调的算法；</li>
+<li>根据服务器性能设置合理的迭代次数/内存参数，并定期评估；</li>
+<li>不要把密码、salt、哈希值写进日志或返回给前端。</li>
+</ul>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例：使用 argon2-cffi（需安装 argon2-cffi）</span></span><br><span class="line"><span class="keyword">from</span> argon2 <span class="keyword">import</span> PasswordHasher</span><br><span class="line"></span><br><span class="line">ph = PasswordHasher()</span><br><span class="line">hashed = ph.<span class="built_in">hash</span>(<span class="string">&quot;correct horse battery staple&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(ph.verify(hashed, <span class="string">&quot;correct horse battery staple&quot;</span>))  <span class="comment"># True</span></span><br></pre></td></tr></table></figure>
+<h2><span id="六-常见攻击面与-ctf-题型">六、常见攻击面与 CTF 题型</span></h2>
+<p>密码学题目通常不是“破解 AES”，而是利用使用方式中的缺陷：</p>
+<table>
+<thead>
+<tr>
+<th>现象/题型</th>
+<th>核心问题</th>
+<th>典型思路</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>古典密码题</td>
+<td>频率特征、密钥空间小</td>
+<td>频率分析、枚举、已知明文</td>
+</tr>
+<tr>
+<td>异或题</td>
+<td>密钥流重复、密钥短、已知明文</td>
+<td>异或性质、crib dragging、密钥恢复</td>
+</tr>
+<tr>
+<td>ECB 题</td>
+<td>相同明文块产生相同密文块</td>
+<td>分块重放、选择明文、字节逐位恢复</td>
+</tr>
+<tr>
+<td>CBC 题</td>
+<td>IV 可预测、填充可区分、可篡改密文</td>
+<td>位翻转、填充预言、选择密文</td>
+</tr>
+<tr>
+<td>CTR/GCM 题</td>
+<td>nonce 重用</td>
+<td>密文异或、认证密钥恢复（GCM 重用非常危险）</td>
+</tr>
+<tr>
+<td>RSA 题</td>
+<td>参数过小、共模、低指数、dp 泄露</td>
+<td>数论攻击、格、CRT、分解</td>
+</tr>
+<tr>
+<td>哈希题</td>
+<td>长度扩展、截断、弱随机 salt</td>
+<td>补充长度、碰撞、字典/彩虹表</td>
+</tr>
+<tr>
+<td>签名题</td>
+<td>ECDSA nonce 重用、验证逻辑错误</td>
+<td>恢复私钥、验证绕过</td>
+</tr>
+<tr>
+<td>随机数题</td>
+<td>固定种子、时间种子、可预测</td>
+<td>预测、状态恢复、枚举</td>
+</tr>
+</tbody>
+</table>
+<p>这些题型共同说明：<strong>密码学算法的安全性不等于系统的安全性</strong>。协议设计、密钥管理、随机数、错误处理和实现细节，往往才是真正的突破口。</p>
+<h2><span id="七-实践原则">七、实践原则</span></h2>
+<ol>
+<li><strong>不要自己发明密码算法或协议</strong>，使用标准库和成熟协议；</li>
+<li><strong>区分加密、哈希、MAC、签名、KDF</strong> 的用途，不要用错原语；</li>
+<li><strong>使用足够的参数</strong>：密钥长度、哈希强度、KDF 工作量、RSA/ECC 密钥长度都要符合当前标准；</li>
+<li><strong>随机数用 CSPRNG</strong>，nonce 不重复，密钥不复用；</li>
+<li><strong>先加密后认证</strong>或直接使用 AEAD；不要自己拼接“加密 + 哈希”；</li>
+<li><strong>密钥要能轮换、撤销、限制权限</strong>，不要硬编码在源码或镜像中；</li>
+<li><strong>错误信息统一化</strong>，避免通过错误类型泄露 padding、MAC、用户存在性等信息；</li>
+<li><strong>考虑后量子迁移</strong>：对需要长期保密的数据，关注“先存储、后解密”的风险。</li>
+</ol>
+<h2><span id="八-学习路线">八、学习路线</span></h2>
+<ol>
+<li>先掌握古典密码、频率分析和一次一密，理解“密钥空间”和“已知明文攻击”；</li>
+<li>学习对称密码的基本概念和常见模式，理解 IV/nonce/padding 的作用；</li>
+<li>学习哈希、HMAC、KDF 和密码存储；</li>
+<li>学习 RSA、Diffie-Hellman、ECC 和数字签名；</li>
+<li>通过 CTF 题目练习参数攻击和实现漏洞，但不要把这些攻击当成现实系统的全部；</li>
+<li>最后学习 TLS、证书、信号协议、KMS 等真实协议与工程实践。</li>
+</ol>
+<p>密码学不是一门“背算法”的课。每学一个原语，试着回答三个问题：它保证什么？它依赖什么假设？在哪些情况下会失效？能回答这三个问题，比记住公式更重要。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Astronomia001.github.io">Astronomia001</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://astronomia001.github.io/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/">http://astronomia001.github.io/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Astronomia001.github.io" target="_blank">承吾之志 战至顶峰</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/">网络空间安全</a><a class="post-meta__tags" href="/tags/%E5%AF%86%E7%A0%81%E5%AD%A6/">密码学</a><a class="post-meta__tags" href="/tags/%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81/">古典密码</a><a class="post-meta__tags" href="/tags/%E5%93%88%E5%B8%8C/">哈希</a><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E5%AE%89%E5%85%A8/">网络安全</a></div><div class="post-share"><div class="social-share" data-image="/img/konami2026ending.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/03/08/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95-%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%88%E7%9A%84%E5%BA%95%E5%B1%82%E5%B7%A5%E5%85%B7%E7%AE%B1/" title="数据结构与算法：安全工程师的底层工具箱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">数据结构与算法：安全工程师的底层工具箱</div></div><div class="info-2"><div class="info-item-1">数据结构与算法看起来是编程课的内容，但在安全领域，它们决定了三件事：程序如何使用内存、系统在恶意输入下能否保持性能、以及如何对海量日志和资产做高效分析。栈溢出和 use-after-free 与内存布局有关，HashDoS 与哈希表的最坏情况有关，攻击路径分析和依赖分析离不开图，规则匹配和日志聚合则依赖前缀树、堆和缓存。 本文不罗列所有数据结构，而是从安全工程师的角度，整理最常用、最容易出问题的一批结构。 一、复杂度：不仅要看平均，还要看最坏情况 算法复杂度描述输入规模增长时，时间或空间如何增长。安全场景需要特别关注：  平均复杂度：正常业务数据下表现如何； 最坏复杂度：攻击者能否构造让程序退化的输入； 空间复杂度：递归、缓存、队列是否会无限增长； 对手模型：输入是否由攻击者控制，是否能重复触发。  例如，哈希表平均查找是 O(1)O(1)O(1)，但如果大量键发生碰撞，查找可能退化为 O(n)O(n)O(n)。如果攻击者能控制键，就可能制造“哈希碰撞拒绝服务”（HashDoS）。同样，平衡二叉搜索树是 O(log⁡n)O(\log n)O(logn)，普通二叉搜索树在有序输入下...</div></div></div></a><a class="pagination-related" href="/2025/01/18/misc-study/" title="Misc 学习笔记：ISCC 赛题与磁盘取证"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">Misc 学习笔记：ISCC 赛题与磁盘取证</div></div><div class="info-2"><div class="info-item-1"> 说明： 原稿截图未随文章迁移，本文以文字保留题目、解题思路和可复现的操作，部分细节以附件原题为准。原稿未记录的结果不再补写。  CTF 真题 奇怪的信息 【题目】 有人给你发了一串信息，你能解开吗？ 1234567Lw!Gyzvecy ke WvyVKT!W&#x27;zz by reso dsbdkwksky tzjq teo kly ujr. Teo keujr, gy joy dksurwmq bjdwv vorakeqojalr jmu wkd jaazwvjkwemd. Vorakeqojalr ljd j zemq lwdkeor, jzklesql gwkl kly juxymk et vecaskyod wk ljd qekkym oyjzzr vecazwvjkyu. Decy dwcazy ezu vwalyod joy kly Vjydjo vwalyo, kly Xwqymyoy vwalyo, kly dsbdkwkskwem vwalyo, glwvl wd klwd emy, jmu de em. Jzcedk jzz et klydy vwaly...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/02/07/%E7%BD%91%E7%BB%9C%E4%B8%8E%E5%8D%8F%E8%AE%AE%E5%AE%89%E5%85%A8-TCPIP%E4%B8%8ETLS/" title="网络与协议安全：TCP&#x2F;IP、TLS 与证书信任"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-02-07</div><div class="info-item-2">网络与协议安全：TCP&#x2F;IP、TLS 与证书信任</div></div><div class="info-2"><div class="info-item-1">网络空间安全的很多问题，最终都落在“协议是否按预期工作”和“信任链是否完整”上。攻击者可能伪造 ARP、污染 DNS、劫持 BGP、 downgrade TLS、使用伪造证书，或者在应用层利用协议解析差异。理解 TCP/IP 和 TLS 的设计与边界，比记住攻击工具名称更重要。  本文用于网络课程、CTF 和授权环境的学习。对真实网络进行扫描、抓包或中间人测试前，必须获得明确授权。  一、TCP/IP 的基本层次 1234应用层：HTTP、DNS、SMTP、SSH、TLS传输层：TCP、UDP、QUIC网络层：IP、ICMP、路由协议链路层：以太网、Wi-Fi、ARP、VLAN  IP 负责寻址和路由，不保证交付、顺序和完整性； TCP 提供可靠字节流、重传、拥塞控制和连接状态； UDP 无连接，开销低，应用层需要自己处理可靠性； QUIC 在 UDP 上实现加密、多路复用和连接迁移，HTTP/3 基于它。  安全分析时，要区分“协议本身的设计目标”和“部署方式带来的风险”。例如 TCP 的三次握手解决了同步和连接建立，但它并不提供认证：攻击者仍然可以伪造源 IP、注入数据包或发...</div></div></div></a><a class="pagination-related" href="/2025/08/23/%E5%AF%86%E7%A0%81%E5%AD%A6%E8%BF%9B%E9%98%B6-%E5%88%86%E7%BB%84%E6%A8%A1%E5%BC%8FAEAD%E4%B8%8E%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86/" title="密码学进阶：分组模式、AEAD 与密钥管理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-23</div><div class="info-item-2">密码学进阶：分组模式、AEAD 与密钥管理</div></div><div class="info-2"><div class="info-item-1">对称密码学负责“用同一个密钥加密和解密”。它速度快、适合处理大量数据，但实际系统中最常见的漏洞往往不是 AES 本身被攻破，而是模式选错、nonce 重复、密钥管理混乱、把加密当成了认证。本文从分组密码的工作模式讲起，重点解释 AEAD 和密钥管理。  本文用于密码学学习和授权测试。生产系统应使用标准库和成熟协议，不要自行实现密码算法或协议。  一、分组密码与流密码 1.1 分组密码 分组密码把固定长度的明文块（AES 为 128 位）映射为相同长度的密文块。AES 的基本结构包括字节替换（SubBytes）、行移位（ShiftRows）、列混合（MixColumns）和轮密钥加（AddRoundKey），完整轮数取决于密钥长度（AES-128 为 10 轮，AES-256 为 14 轮）。这些实现细节不必背，但要知道：  AES 本身只提供“一个分组上的置换”； 它需要模式（mode）处理任意长度的消息； 密钥长度要足够：AES-128 仍可用，但新系统通常选择 AES-256； 密钥应由 CSPRNG 生成，不能是口令。  1.2 流密码 流密码生成与明文等长的密钥流，再与明...</div></div></div></a><a class="pagination-related" href="/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/" title="公钥密码学：RSA、ECC 与数字签名"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-11</div><div class="info-item-2">公钥密码学：RSA、ECC 与数字签名</div></div><div class="info-2"><div class="info-item-1">对称密码需要双方事先共享密钥，但在互联网上，两个从未见过面的用户如何安全地协商密钥？如何证明一条消息确实来自某个网站或某个人？公钥密码学（非对称密码）解决了这两个问题：公钥可以公开分发，私钥由持有者保密；公钥还可以用于验证数字签名。 本文围绕三类最常见算法——RSA、Diffie-Hellman/ECC、数字签名——梳理数学直觉、正确用法和常见误区，并简要介绍后量子密码的迁移方向。 一、为什么需要公钥密码 对称密码的密钥分发问题： 12345Alice 想给 Bob 发加密消息    ↓双方必须先共享一个密钥    ↓在不可信信道上怎么把密钥安全地交给对方？ 公钥密码的思路：  Bob 生成一对密钥：公钥 pk 和私钥 sk； Bob 公开 pk，保密 sk； Alice 用 pk 加密，只有持有 sk 的 Bob 能解密； 或者 Bob 用 sk 对消息签名，任何人用 pk 验证。  但公钥密码不能直接替换对称密码：它计算慢、密文膨胀、对参数和填充非常敏感。实际系统采用混合加密： 12公钥算法：协商/封装一个临时对称密钥对称算法：用临时密钥加密大量数据 二、RSA：大整数分解的...</div></div></div></a><a class="pagination-related" href="/2026/06/20/%E6%81%B6%E6%84%8F%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90-PE%E4%B8%8EELF%E8%A1%8C%E4%B8%BA%E5%88%86%E6%9E%90/" title="恶意代码分析：PE&#x2F;ELF、行为分析与 YARA"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-20</div><div class="info-item-2">恶意代码分析：PE&#x2F;ELF、行为分析与 YARA</div></div><div class="info-2"><div class="info-item-1">恶意代码分析（Malware Analysis）的目标，是回答三个问题：这段代码做什么、它如何传播和持久化、它留下了哪些可检测的证据。它既要用静态分析看文件结构和代码，也要用动态分析观察进程、文件、注册表和网络行为。对网络安全专业的学生来说，恶意代码分析是逆向工程、操作系统、网络协议和应急响应的综合应用。  恶意样本必须在隔离环境（专用虚拟机、沙箱、受控网络）中分析，不要在自己的主机、公司网络或个人账号环境中运行。分析前确认样本来源、授权范围和证据保存要求。  一、分析前的安全准备 1.1 隔离环境 推荐的结构： 12345分析主机（不运行样本）   └── 虚拟化平台         ├── Windows 分析虚拟机（快照、无敏感数据）         ├── Linux 分析虚拟机         └── 受控网络（INetSim / FakeNet / 仅主机网络） 注意事项：  使用独立虚拟机，保留干净快照，分析后回滚； 禁用共享文件夹、共享剪贴板、拖放、USB 直通； 不要登录个人邮箱、IM、浏览器账号或放置真实凭据； 网络分析可用 INetSim、FakeNet 等...</div></div></div></a><a class="pagination-related" href="/2025/05/17/%E6%B1%87%E7%BC%96%E4%B8%8E%E7%A8%8B%E5%BA%8F%E5%88%86%E6%9E%90-%E6%A0%88%E5%B8%A7%E8%B0%83%E7%94%A8%E7%BA%A6%E5%AE%9A%E4%B8%8E%E8%B0%83%E8%AF%95/" title="汇编与程序分析：栈帧、调用约定与调试"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-05-17</div><div class="info-item-2">汇编与程序分析：栈帧、调用约定与调试</div></div><div class="info-2"><div class="info-item-1">反编译器能把汇编还原成接近 C 的伪代码，但遇到优化、内联、结构体偏移、栈溢出或底层漏洞时，仍然需要直接读汇编。学习汇编最重要的不是背指令表，而是理解四件事：寄存器如何传参、栈帧如何建立、函数如何返回、程序如何使用内存。 本文以 x86-64 为主线，比较 Linux 与 Windows 的调用约定，并给出 GDB 调试时最常用的一组命令。 一、x86-64 的寄存器    类别 寄存器 常见用途     通用寄存器 rax、rbx、rcx、rdx、rsi、rdi、rbp、rsp、r8–r15 数据、地址、函数参数、返回值   指令指针 rip 下一条要执行的指令   栈指针/基址 rsp、rbp 栈顶、当前栈帧基址   标志寄存器 rflags 零标志 ZF、符号 SF、进位 CF、溢出 OF 等    寄存器的低 32 位、16 位和 8 位都可以单独访问，例如 rax、eax、ax、al。写入 32 位寄存器会把高 32 位清零，例如 mov eax, 1 会把整个 rax 变成 1；这一点在分析返回值和指针时很重要。 二、从 C 到汇编：一个函数调用 1234long s...</div></div></div></a><a class="pagination-related" href="/2026/12/20/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8-%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5%E6%95%B0%E6%8D%AE%E6%8A%95%E6%AF%92%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="大模型安全：提示注入、数据投毒与防护"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-20</div><div class="info-item-2">大模型安全：提示注入、数据投毒与防护</div></div><div class="info-2"><div class="info-item-1">大语言模型（LLM）应用正在从“聊天问答”走向 RAG（检索增强生成）、工具调用、代码执行和多 Agent 协作。它们引入了新的攻击面：模型会把自然语言当作指令，会把不可信文档、网页、邮件和工具返回值放进上下文，还可能代表用户执行有副作用的操作。传统 Web 安全中的“输入不可信”原则，在 LLM 应用中仍然成立，而且更加复杂。 本文以 OWASP Top 10 for LLM Applications 2025 为主线，梳理大模型应用的主要风险和防护思路。  本文用于 AI 安全课程、CTF、红队评估和授权测试。请勿通过提示注入、数据投毒或工具滥用攻击未授权的模型服务和业务系统。  一、为什么 LLM 安全与传统应用不同  指令和数据在同一个上下文里：系统提示、用户输入、检索文档、工具返回都变成 token，模型无法像传统解析器那样严格区分“数据”和“指令”； 输出不确定：同一输入可能产生不同输出，安全测试需要考虑概率和分布； 输出会被下游使用：模型生成的内容可能进入 SQL、HTML、Shell、云 API 或其他工具，形成二次注入； 上下文会泄露：系统提示、检索内容、其他用...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Astronomia001</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">一、先明确安全目标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">二、古典密码：理解“频率”和“替换”</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.1 替换与移位</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.2 置换与一次性密码本</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">三、现代密码学的基本分工</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.1 对称密码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.2 公钥密码</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.3 哈希、MAC 与 KDF</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">四、随机性：密码系统最容易出错的地方</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">五、哈希函数与密码存储</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.1 哈希函数的性质</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.2 HMAC 与完整性</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">5.3 密码存储</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">六、常见攻击面与 CTF 题型</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">七、实践原则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">八、学习路线</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E6%BC%8F%E6%B4%9E%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="文件上传漏洞（更新中）">文件上传漏洞（更新中）</a><time datetime="2026-12-28T05:01:00.000Z" title="发表于 2026-12-28 13:01:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8-%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5%E6%95%B0%E6%8D%AE%E6%8A%95%E6%AF%92%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="大模型安全：提示注入、数据投毒与防护">大模型安全：提示注入、数据投毒与防护</a><time datetime="2026-12-20T02:00:00.000Z" title="发表于 2026-12-20 10:00:00">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/09/05/%E4%BA%91%E5%8E%9F%E7%94%9F%E5%AE%89%E5%85%A8-Kubernetes%E6%94%BB%E5%87%BB%E9%9D%A2%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="云原生安全：Kubernetes 攻击面与防护">云原生安全：Kubernetes 攻击面与防护</a><time datetime="2026-09-05T02:00:00.000Z" title="发表于 2026-09-05 10:00:00">2026-09-05</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/ops/checklist/" title="运维工程师基础知识清单（2026 版）">运维工程师基础知识清单（2026 版）</a><time datetime="2026-08-08T01:00:00.000Z" title="发表于 2026-08-08 09:00:00">2026-08-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/20/%E6%81%B6%E6%84%8F%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90-PE%E4%B8%8EELF%E8%A1%8C%E4%B8%BA%E5%88%86%E6%9E%90/" title="恶意代码分析：PE/ELF、行为分析与 YARA">恶意代码分析：PE/ELF、行为分析与 YARA</a><time datetime="2026-06-20T02:00:00.000Z" title="发表于 2026-06-20 10:00:00">2026-06-20</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/top_img.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By Astronomia001</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

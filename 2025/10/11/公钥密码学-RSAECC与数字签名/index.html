@@ -1,0 +1,351 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>公钥密码学：RSA、ECC 与数字签名 | 承吾之志 战至顶峰</title><meta name="author" content="Astronomia001"><meta name="copyright" content="Astronomia001"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="对称密码需要双方事先共享密钥，但在互联网上，两个从未见过面的用户如何安全地协商密钥？如何证明一条消息确实来自某个网站或某个人？公钥密码学（非对称密码）解决了这两个问题：公钥可以公开分发，私钥由持有者保密；公钥还可以用于验证数字签名。 本文围绕三类最常见算法——RSA、Diffie-Hellman&#x2F;ECC、数字签名——梳理数学直觉、正确用法和常见误区，并简要介绍后量子密码的迁移方向。 一、为什么需要">
+<meta property="og:type" content="article">
+<meta property="og:title" content="公钥密码学：RSA、ECC 与数字签名">
+<meta property="og:url" content="http://astronomia001.github.io/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/index.html">
+<meta property="og:site_name" content="承吾之志 战至顶峰">
+<meta property="og:description" content="对称密码需要双方事先共享密钥，但在互联网上，两个从未见过面的用户如何安全地协商密钥？如何证明一条消息确实来自某个网站或某个人？公钥密码学（非对称密码）解决了这两个问题：公钥可以公开分发，私钥由持有者保密；公钥还可以用于验证数字签名。 本文围绕三类最常见算法——RSA、Diffie-Hellman&#x2F;ECC、数字签名——梳理数学直觉、正确用法和常见误区，并简要介绍后量子密码的迁移方向。 一、为什么需要">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://astronomia001.github.io/img/konami2026ending.jpg">
+<meta property="article:published_time" content="2025-10-11T02:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T02:06:15.551Z">
+<meta property="article:author" content="Astronomia001">
+<meta property="article:tag" content="网络空间安全">
+<meta property="article:tag" content="RSA">
+<meta property="article:tag" content="密码学">
+<meta property="article:tag" content="公钥密码">
+<meta property="article:tag" content="ECC">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://astronomia001.github.io/img/konami2026ending.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "公钥密码学：RSA、ECC 与数字签名",
+  "url": "http://astronomia001.github.io/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/",
+  "image": "http://astronomia001.github.io/img/konami2026ending.jpg",
+  "datePublished": "2025-10-11T02:00:00.000Z",
+  "dateModified": "2026-12-31T02:06:15.551Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Astronomia001",
+      "url": "http://Astronomia001.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="http://astronomia001.github.io/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '公钥密码学：RSA、ECC 与数字签名',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="/lib/katex/katex.min.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/top_img.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/konami2026ending.jpg" alt="Logo"><span class="site-name">承吾之志 战至顶峰</span></a><a class="nav-page-title" href="/"><span class="site-name">公钥密码学：RSA、ECC 与数字签名</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">公钥密码学：RSA、ECC 与数字签名</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-10-11T02:00:00.000Z" title="发表于 2025-10-11 10:00:00">2025-10-11</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T02:06:15.551Z" title="更新于 2026-12-31 10:06:15">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/">网络空间安全</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>对称密码需要双方事先共享密钥，但在互联网上，两个从未见过面的用户如何安全地协商密钥？如何证明一条消息确实来自某个网站或某个人？公钥密码学（非对称密码）解决了这两个问题：公钥可以公开分发，私钥由持有者保密；公钥还可以用于验证数字签名。</p>
+<p>本文围绕三类最常见算法——RSA、Diffie-Hellman/ECC、数字签名——梳理数学直觉、正确用法和常见误区，并简要介绍后量子密码的迁移方向。</p>
+<h2><span id="一-为什么需要公钥密码">一、为什么需要公钥密码</span></h2>
+<p>对称密码的密钥分发问题：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Alice 想给 Bob 发加密消息</span><br><span class="line">    ↓</span><br><span class="line">双方必须先共享一个密钥</span><br><span class="line">    ↓</span><br><span class="line">在不可信信道上怎么把密钥安全地交给对方？</span><br></pre></td></tr></table></figure>
+<p>公钥密码的思路：</p>
+<ul>
+<li>Bob 生成一对密钥：公钥 <code>pk</code> 和私钥 <code>sk</code>；</li>
+<li>Bob 公开 <code>pk</code>，保密 <code>sk</code>；</li>
+<li>Alice 用 <code>pk</code> 加密，只有持有 <code>sk</code> 的 Bob 能解密；</li>
+<li>或者 Bob 用 <code>sk</code> 对消息签名，任何人用 <code>pk</code> 验证。</li>
+</ul>
+<p>但公钥密码不能直接替换对称密码：它计算慢、密文膨胀、对参数和填充非常敏感。实际系统采用<strong>混合加密</strong>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">公钥算法：协商/封装一个临时对称密钥</span><br><span class="line">对称算法：用临时密钥加密大量数据</span><br></pre></td></tr></table></figure>
+<h2><span id="二-rsa大整数分解的困难性">二、RSA：大整数分解的困难性</span></h2>
+<h3><span id="21-密钥生成">2.1 密钥生成</span></h3>
+<ol>
+<li>选择两个大素数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi></mrow><annotation encoding="application/x-tex">q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>；</li>
+<li>计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>p</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">n=pq</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">pq</span></span></span></span>，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>p</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\varphi(n)=(p-1)(q-1)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">φ</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span>；</li>
+<li>选择公开指数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span>，满足 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>gcd</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>e</mi><mo separator="true">,</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\gcd(e,\varphi(n))=1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop"><span style="margin-right:0.0139em;">g</span>cd</span><span class="mopen">(</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">φ</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">))</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>；</li>
+<li>计算私钥指数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≡</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mspace></mspace><mspace width="0.4444em"><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow><mspace width="0.3333em"><mi>φ</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mspace></mspace></mrow><annotation encoding="application/x-tex">d\equiv e^{-1}\pmod{\varphi(n)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace allowbreak"></span><span class="mspace" style="margin-right:0.4444em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.3333em;"></span><span class="mord mathnormal">φ</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mclose">))</span></span></span></span>；</li>
+<li>公钥为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>e</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(n,e)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">e</span><span class="mclose">)</span></span></span></span>，私钥为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>p</mi><mo separator="true">,</mo><mi>q</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(p,q,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span> 或 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>d</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(n,d)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span>。</li>
+</ol>
+<p>加密：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>≡</mo><msup><mi>m</mi><mi>e</mi></msup><mspace></mspace><mspace width="0.4444em"><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow><mspace width="0.3333em"><mi>n</mi><mo stretchy="false">)</mo></mspace></mspace></mrow><annotation encoding="application/x-tex">c\equiv m^e\pmod n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4637em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">e</span></span></span></span></span></span></span></span><span class="mspace allowbreak"></span><span class="mspace" style="margin-right:0.4444em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.3333em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>；解密：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≡</mo><msup><mi>c</mi><mi>d</mi></msup><mspace></mspace><mspace width="0.4444em"><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow><mspace width="0.3333em"><mi>n</mi><mo stretchy="false">)</mo></mspace></mspace></mrow><annotation encoding="application/x-tex">m\equiv c^d\pmod n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4637em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≡</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">d</span></span></span></span></span></span></span></span><span class="mspace allowbreak"></span><span class="mspace" style="margin-right:0.4444em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.3333em;"></span><span class="mord mathnormal">n</span><span class="mclose">)</span></span></span></span>。安全性依赖于：已知 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 时难以分解出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo separator="true">,</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p,q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>，从而难以求出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>。</p>
+<h3><span id="22-一个只能用于教学的小例子">2.2 一个只能用于教学的小例子</span></h3>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">p, q = <span class="number">61</span>, <span class="number">53</span></span><br><span class="line">n = p * q                 <span class="comment"># 3233</span></span><br><span class="line">phi = (p - <span class="number">1</span>) * (q - <span class="number">1</span>)   <span class="comment"># 3120</span></span><br><span class="line">e = <span class="number">17</span></span><br><span class="line">d = <span class="built_in">pow</span>(e, -<span class="number">1</span>, phi)       <span class="comment"># 2753</span></span><br><span class="line"></span><br><span class="line">m = <span class="number">65</span></span><br><span class="line">c = <span class="built_in">pow</span>(m, e, n)          <span class="comment"># 2790</span></span><br><span class="line"><span class="built_in">print</span>(<span class="built_in">pow</span>(c, d, n))       <span class="comment"># 65</span></span><br></pre></td></tr></table></figure>
+<p>这个例子只用于理解公式。实际 RSA 必须使用 2048/3072 位以上的模数、安全填充和经过审查的库，不能用小素数、原始教科书 RSA 或自己实现的模幂运算。</p>
+<h3><span id="23-加密与签名">2.3 加密与签名</span></h3>
+<p>RSA 可以用于加密，也可以用于签名。但两者的填充和验证流程不同：</p>
+<ul>
+<li><strong>加密</strong>：应使用 RSA-OAEP，不能直接对明文做“教科书 RSA”；</li>
+<li><strong>签名</strong>：应使用 RSA-PSS（新设计优先）或符合标准的 PKCS#1 v1.5 签名，并且先对消息做哈希；</li>
+<li>签名不是“用私钥加密消息”这么简单，验证还要检查填充、哈希、证书或公钥绑定关系；</li>
+<li>同一对 RSA 密钥不建议同时用于加密和签名，应按用途分离密钥。</li>
+</ul>
+<h3><span id="24-常见-rsa-风险">2.4 常见 RSA 风险</span></h3>
+<ul>
+<li>模数太小，或仍在使用 512/1024 位 RSA；</li>
+<li>使用无填充的教科书 RSA，导致确定性加密和乘法同态问题；</li>
+<li>公钥指数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi></mrow><annotation encoding="application/x-tex">e</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> 过小且明文很短，没有正确填充；</li>
+<li>多个系统共用同一个模数但不同指数（共模攻击）；</li>
+<li>私钥参数或解密结果通过错误信息、时间/功耗侧信道泄露；</li>
+<li>密钥生成时随机数或素数质量不足；</li>
+<li>把 RSA 用于需要前向保密的长期会话密钥交换。</li>
+</ul>
+<h2><span id="三-diffie-hellman-与椭圆曲线">三、Diffie-Hellman 与椭圆曲线</span></h2>
+<h3><span id="31-diffie-hellman">3.1 Diffie-Hellman</span></h3>
+<p>DH 允许双方在不安全信道上协商共享秘密：</p>
+<ol>
+<li>公开一个大素数 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi></mrow><annotation encoding="application/x-tex">p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> 和生成元 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">g</span></span></span></span>；</li>
+<li>Alice 选私钥 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>，发 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>g</mi><mi>a</mi></msup><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>p</mi></mrow><annotation encoding="application/x-tex">A=g^a\bmod p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>；</li>
+<li>Bob 选私钥 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span>，发 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msup><mi>g</mi><mi>b</mi></msup><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>p</mi></mrow><annotation encoding="application/x-tex">B=g^b\bmod p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>；</li>
+<li>双方计算 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mi>g</mi><mrow><mi>a</mi><mi>b</mi></mrow></msup><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>p</mi></mrow><annotation encoding="application/x-tex">K=g^{ab}\bmod p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">K</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">ab</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>。</li>
+</ol>
+<p>安全性基于离散对数问题：已知 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mi>a</mi></msup><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>p</mi></mrow><annotation encoding="application/x-tex">g^a\bmod p</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">g</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">a</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin"><span class="mord"><span class="mord mathrm">mod</span></span></span><span class="mspace" style="margin-right:0.0556em;"></span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>，难以求出 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span>。但<strong>未经认证的 DH 不能抵抗中间人攻击</strong>：攻击者可以分别与双方建立密钥。实际使用时必须结合证书、PSK 或签名认证。</p>
+<p>常见风险：</p>
+<ul>
+<li>使用 512/1024 位等小参数组；</li>
+<li>使用固定弱群或未校验对方公钥值；</li>
+<li>非素数阶子群导致小 subgroup 攻击；</li>
+<li>只做 DH 不做身份认证。</li>
+</ul>
+<h3><span id="32-ecc-与-ecdh">3.2 ECC 与 ECDH</span></h3>
+<p>椭圆曲线密码学（ECC）在较短的密钥长度下提供与 RSA 相当的安全强度。常见曲线：</p>
+<ul>
+<li><strong>Curve25519 / X25519</strong>：适合 ECDH，性能好，抗实现问题能力强；</li>
+<li><strong>P-256</strong>：NIST 标准曲线，广泛用于 TLS 和签名；</li>
+<li><strong>Ed25519</strong>：基于 Edwards25519 的签名，确定性、实现友好。</li>
+</ul>
+<p>ECC 的安全基础是椭圆曲线离散对数问题：已知点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>k</mi><mi>P</mi></mrow><annotation encoding="application/x-tex">Q=kP</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span></span></span></span>，难以求出标量 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>。ECC 的密钥通常只需要 256 位左右，但曲线参数、点验证、随机数和实现方式仍然必须严格遵循标准。</p>
+<h2><span id="四-数字签名">四、数字签名</span></h2>
+<h3><span id="41-签名解决什么问题">4.1 签名解决什么问题</span></h3>
+<p>数字签名使用私钥生成、公钥验证，提供：</p>
+<ul>
+<li><strong>完整性</strong>：消息被改则签名验证失败；</li>
+<li><strong>认证</strong>：验证者知道签名者持有对应私钥；</li>
+<li><strong>不可否认性</strong>：签名者难以否认（前提是私钥未被盗用、时间/身份绑定可信）。</li>
+</ul>
+<p>它和 MAC 的区别是：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>MAC</th>
+<th>数字签名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>密钥</td>
+<td>双方共享同一密钥</td>
+<td>签名者私钥、验证者公钥</td>
+</tr>
+<tr>
+<td>能否向第三方证明</td>
+<td>不能，双方都能生成</td>
+<td>可以，私钥只有签名者持有</td>
+</tr>
+<tr>
+<td>性能</td>
+<td>通常更快</td>
+<td>较慢</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>会话完整性、内部 API</td>
+<td>证书、软件发布、交易、审计</td>
+</tr>
+</tbody>
+</table>
+<h3><span id="42-ecdsa-与-ed25519">4.2 ECDSA 与 Ed25519</span></h3>
+<p>ECDSA 的签名结果是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>r</mi><mo separator="true">,</mo><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(r,s)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">s</span><span class="mclose">)</span></span></span></span>。签名时需要一个随机/不可预测的 nonce <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">r = (kG).x mod n</span><br><span class="line">s = k^&#123;-1&#125;(z + r*d) mod n</span><br></pre></td></tr></table></figure>
+<p><strong>同一个私钥和同一个 nonce <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 不能重复使用。</strong> 如果两次签名使用了相同的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span>，攻击者可以通过两个签名方程求出私钥 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>。历史上 PlayStation 3 的 ECDSA 漏洞就是随机数重用导致的。即使 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 不同，弱随机数、偏差或可预测的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 也可能被格攻击恢复。</p>
+<p>Ed25519（EdDSA）使用确定性 nonce 派生，减少了这类随机数风险，但私钥保护、消息编码、签名验证实现仍然必须正确。</p>
+<h3><span id="43-pki-与证书">4.3 PKI 与证书</span></h3>
+<p>公钥密码解决了“数学上的认证”，但没有自动解决“这个公钥属于谁”。PKI（公钥基础设施）通过证书把身份和公钥绑定：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">根 CA（信任锚）</span><br><span class="line">   └── 中间 CA</span><br><span class="line">         └── 服务器证书（域名、公钥、有效期、SAN）</span><br></pre></td></tr></table></figure>
+<p>验证证书时至少要检查：</p>
+<ul>
+<li>证书链是否能到达受信任的根；</li>
+<li>域名是否匹配 SAN；</li>
+<li>证书是否在有效期内；</li>
+<li>用途（Key Usage / Extended Key Usage）是否允许当前场景；</li>
+<li>是否被吊销（CRL/OCSP，在线状态可能不可靠，因此有 OCSP Stapling、短期证书等机制）；</li>
+<li>证书透明（CT）日志中的记录（浏览器/客户端策略）。</li>
+</ul>
+<p>证书验证失败时，不能简单忽略 TLS 错误或禁用主机名校验。实际系统还应处理证书过期、中间证书缺失、SNI 和代理环境的信任链问题。</p>
+<h2><span id="五-后量子密码为什么现在就要关注">五、后量子密码：为什么现在就要关注</span></h2>
+<p>Shor 算法在足够大的量子计算机上可以多项式时间解决整数分解和离散对数问题，因此 RSA、DH/ECDH、ECDSA/EdDSA 等基于这些问题的公钥算法会受到威胁。对称密码和哈希受到 Grover 算法影响，但影响相对可控（通常建议增加安全强度，例如 AES-256、SHA-384/512）。</p>
+<p>NIST 已于 2024 年 8 月发布首批后量子密码标准：</p>
+<ul>
+<li><strong>FIPS 203 / ML-KEM</strong>：基于格的密钥封装机制（来自 CRYSTALS-Kyber）；</li>
+<li><strong>FIPS 204 / ML-DSA</strong>：基于格的数字签名（来自 CRYSTALS-Dilithium）；</li>
+<li><strong>FIPS 205 / SLH-DSA</strong>：无状态哈希签名（来自 SPHINCS+）。</li>
+</ul>
+<p>迁移思路：</p>
+<ul>
+<li>先盘点长期敏感数据和依赖公钥算法的系统；</li>
+<li>关注“先存储、后解密”（harvest now, decrypt later）风险；</li>
+<li>在 TLS、代码签名、固件、证书等场景评估混合模式（经典 + 后量子）；</li>
+<li>不要等到量子计算机实用化才开始改造密钥和协议；</li>
+<li>后量子算法也有新的参数、密钥大小、侧信道和实现风险，仍需遵循标准和测试。</li>
+</ul>
+<h2><span id="六-实际使用建议">六、实际使用建议</span></h2>
+<ol>
+<li><strong>用库，不要自己实现</strong>：OpenSSL、BoringSSL、libsodium、cryptography 等经过长期审查的库；</li>
+<li><strong>使用正确填充</strong>：RSA 加密用 OAEP，签名用 PSS 或标准定义的模式；</li>
+<li><strong>密钥长度足够</strong>：RSA 至少 3072 位（兼容场景至少 2048），ECC 至少 256 位；</li>
+<li><strong>认证公钥</strong>：DH/ECDH 必须结合证书、PSK 或签名认证，避免 MITM；</li>
+<li><strong>校验对端参数</strong>：检查曲线、点是否在曲线上、公钥是否属于正确群；</li>
+<li><strong>随机数可靠</strong>：签名 nonce 不能重复，密钥生成使用 CSPRNG；</li>
+<li><strong>密钥分离与轮换</strong>：加密、签名、认证使用不同密钥，支持轮换和吊销；</li>
+<li><strong>证书验证完整</strong>：主机名、有效期、信任链、吊销和用途缺一不可；</li>
+<li><strong>不要依赖错误细节</strong>：避免 padding oracle、计时或证书错误泄露内部信息；</li>
+<li><strong>关注后量子迁移</strong>：对长期保密数据制定迁移计划。</li>
+</ol>
+<h3><span id="openssl-命令示例">OpenSSL 命令示例</span></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 生成 RSA 私钥和公钥</span></span><br><span class="line">openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out priv.pem</span><br><span class="line">openssl pkey -<span class="keyword">in</span> priv.pem -pubout -out pub.pem</span><br><span class="line"></span><br><span class="line"><span class="comment"># 对消息做 SHA-256 签名与验证</span></span><br><span class="line">openssl dgst -sha256 -sign priv.pem -out msg.sig msg.txt</span><br><span class="line">openssl dgst -sha256 -verify pub.pem -signature msg.sig msg.txt</span><br><span class="line"></span><br><span class="line"><span class="comment"># 查看证书</span></span><br><span class="line">openssl x509 -<span class="keyword">in</span> cert.pem -noout -text</span><br></pre></td></tr></table></figure>
+<h2><span id="七-ctf-与理论学习的对应">七、CTF 与理论学习的对应</span></h2>
+<p>CTF 中的 RSA 题常围绕“参数使用错误”展开：小公钥指数、共模、共享素数、已知 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mi>q</mi></mrow><annotation encoding="application/x-tex">p-q</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span>、dp 泄露、Wiener 攻击等。这些题目是理解数论和参数边界的入口，但不能代表真实 RSA 的全部攻击面。真实系统更常见的问题是：</p>
+<ul>
+<li>使用过时的库或协议版本；</li>
+<li>证书校验被关闭；</li>
+<li>随机数生成器质量差；</li>
+<li>密钥管理、权限和轮换缺失；</li>
+<li>签名/加密的填充方式用错；</li>
+<li>协议状态机和错误处理存在逻辑漏洞。</li>
+</ul>
+<p>把 CTF 中的数学技巧与工程中的协议、实现和密钥管理结合起来，才算真正掌握公钥密码学。</p>
+<h2><span id="八-检查清单">八、检查清单</span></h2>
+<ul>
+<li>[ ] 能解释 RSA 的密钥生成、加密/解密和签名/验证区别；</li>
+<li>[ ] 知道为什么加密要用 OAEP、签名要用 PSS/标准填充，而不是教科书 RSA；</li>
+<li>[ ] 能解释 DH 的中间人问题，以及为什么需要认证；</li>
+<li>[ ] 知道 ECC/Ed25519 的基本安全基础和密钥长度；</li>
+<li>[ ] 能解释 ECDSA nonce 重用为什么会导致私钥泄露；</li>
+<li>[ ] 能描述证书链验证的关键检查项；</li>
+<li>[ ] 知道 MAC 和数字签名的区别；</li>
+<li>[ ] 了解后量子密码标准 FIPS 203/204/205 与迁移思路；</li>
+<li>[ ] 使用经过审查的库，不自行实现密码算法。</li>
+</ul>
+<p>公钥密码学的价值，不只在于“加密和解密”，更在于它构建了互联网的信任基础设施：TLS 证书、软件签名、代码仓库、身份认证、区块链和云服务都依赖它。理解这些原语的使用边界，比记住公式更能帮助你发现真实系统中的安全问题。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Astronomia001.github.io">Astronomia001</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://astronomia001.github.io/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/">http://astronomia001.github.io/2025/10/11/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81%E5%AD%A6-RSAECC%E4%B8%8E%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Astronomia001.github.io" target="_blank">承吾之志 战至顶峰</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/">网络空间安全</a><a class="post-meta__tags" href="/tags/RSA/">RSA</a><a class="post-meta__tags" href="/tags/%E5%AF%86%E7%A0%81%E5%AD%A6/">密码学</a><a class="post-meta__tags" href="/tags/%E5%85%AC%E9%92%A5%E5%AF%86%E7%A0%81/">公钥密码</a><a class="post-meta__tags" href="/tags/ECC/">ECC</a></div><div class="post-share"><div class="social-share" data-image="/img/konami2026ending.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/10/18/%E7%9B%91%E6%8E%A7%E5%91%8A%E8%AD%A6%E4%BD%93%E7%B3%BBPrometheus-Grafana/" title="监控告警体系：Prometheus、Grafana 与 Alertmanager 实战"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">监控告警体系：Prometheus、Grafana 与 Alertmanager 实战</div></div><div class="info-2"><div class="info-item-1">监控的目的不是把 CPU、内存、磁盘画成漂亮的曲线，而是回答四个问题：  用户是否受影响？ 哪个服务、哪条链路出了问题？ 问题从什么时候开始，是否与变更相关？ 现在应该做什么，做完怎么确认恢复？  因此，一套可用的监控体系至少要包含：指标（Metrics）、日志（Logs）、链路（Traces）、告警（Alerting）和运行手册（Runbook）。本文以 Prometheus + Grafana + Alertmanager 为主线，整理从指标采集到告警治理的基本做法。 一、先选对观测信号 1.1 四个黄金信号 对用户可见的服务，优先关注：  延迟：请求耗时，尤其是 P95/P99，而不只是平均值； 流量：QPS、并发连接、消息吞吐； 错误：5xx、业务失败、超时、重试； 饱和度：CPU、内存、连接池、线程池、磁盘、队列长度。  对主机和中间件这类资源，可以用 USE 方法：使用率（Utilization）、饱和度（Saturation）、错误（Errors）。对请求型服务，也可以用 RED：Rate、Errors、Duration。 1.2 告警看症状，看板看原因 一个常见的...</div></div></div></a><a class="pagination-related" href="/2025/08/23/%E5%AF%86%E7%A0%81%E5%AD%A6%E8%BF%9B%E9%98%B6-%E5%88%86%E7%BB%84%E6%A8%A1%E5%BC%8FAEAD%E4%B8%8E%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86/" title="密码学进阶：分组模式、AEAD 与密钥管理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">密码学进阶：分组模式、AEAD 与密钥管理</div></div><div class="info-2"><div class="info-item-1">对称密码学负责“用同一个密钥加密和解密”。它速度快、适合处理大量数据，但实际系统中最常见的漏洞往往不是 AES 本身被攻破，而是模式选错、nonce 重复、密钥管理混乱、把加密当成了认证。本文从分组密码的工作模式讲起，重点解释 AEAD 和密钥管理。  本文用于密码学学习和授权测试。生产系统应使用标准库和成熟协议，不要自行实现密码算法或协议。  一、分组密码与流密码 1.1 分组密码 分组密码把固定长度的明文块（AES 为 128 位）映射为相同长度的密文块。AES 的基本结构包括字节替换（SubBytes）、行移位（ShiftRows）、列混合（MixColumns）和轮密钥加（AddRoundKey），完整轮数取决于密钥长度（AES-128 为 10 轮，AES-256 为 14 轮）。这些实现细节不必背，但要知道：  AES 本身只提供“一个分组上的置换”； 它需要模式（mode）处理任意长度的消息； 密钥长度要足够：AES-128 仍可用，但新系统通常选择 AES-256； 密钥应由 CSPRNG 生成，不能是口令。  1.2 流密码 流密码生成与明文等长的密钥流，再与明...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2025/08/23/%E5%AF%86%E7%A0%81%E5%AD%A6%E8%BF%9B%E9%98%B6-%E5%88%86%E7%BB%84%E6%A8%A1%E5%BC%8FAEAD%E4%B8%8E%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86/" title="密码学进阶：分组模式、AEAD 与密钥管理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-08-23</div><div class="info-item-2">密码学进阶：分组模式、AEAD 与密钥管理</div></div><div class="info-2"><div class="info-item-1">对称密码学负责“用同一个密钥加密和解密”。它速度快、适合处理大量数据，但实际系统中最常见的漏洞往往不是 AES 本身被攻破，而是模式选错、nonce 重复、密钥管理混乱、把加密当成了认证。本文从分组密码的工作模式讲起，重点解释 AEAD 和密钥管理。  本文用于密码学学习和授权测试。生产系统应使用标准库和成熟协议，不要自行实现密码算法或协议。  一、分组密码与流密码 1.1 分组密码 分组密码把固定长度的明文块（AES 为 128 位）映射为相同长度的密文块。AES 的基本结构包括字节替换（SubBytes）、行移位（ShiftRows）、列混合（MixColumns）和轮密钥加（AddRoundKey），完整轮数取决于密钥长度（AES-128 为 10 轮，AES-256 为 14 轮）。这些实现细节不必背，但要知道：  AES 本身只提供“一个分组上的置换”； 它需要模式（mode）处理任意长度的消息； 密钥长度要足够：AES-128 仍可用，但新系统通常选择 AES-256； 密钥应由 CSPRNG 生成，不能是口令。  1.2 流密码 流密码生成与明文等长的密钥流，再与明...</div></div></div></a><a class="pagination-related" href="/2025/01/18/%E5%AF%86%E7%A0%81%E5%AD%A6%E5%9F%BA%E7%A1%80-%E4%BB%8E%E5%8F%A4%E5%85%B8%E5%AF%86%E7%A0%81%E5%88%B0%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E4%BD%93%E7%B3%BB/" title="密码学基础：从古典密码到现代密码体系"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-01-18</div><div class="info-item-2">密码学基础：从古典密码到现代密码体系</div></div><div class="info-2"><div class="info-item-1">密码学不是“把字符串变得看不懂”的技巧，而是一套建立在明确威胁模型上的安全工具：加密保护机密性，哈希和消息认证码保护完整性，数字签名提供来源认证与不可否认性，密钥交换让双方在不安全信道上建立共享秘密。学习密码学，既要知道算法能做什么，也要知道它在什么条件下会失效。  本文涉及的古典密码、破解示例和 CTF 题型仅用于学习与授权测试。真实系统应使用经过审查的密码库和标准协议，不要自行设计算法或协议。  一、先明确安全目标    目标 解决的问题 常用工具     机密性（Confidentiality） 未授权者能否读到数据 对称加密、公钥加密、混合加密   完整性（Integrity） 数据是否被篡改 哈希、MAC、AEAD   认证（Authentication） 消息/身份是否真实 HMAC、数字签名、证书   不可否认性（Non-repudiation） 发送方能否否认行为 数字签名、可信时间戳   可用性（Availability） 服务是否可用 访问控制、限流、抗 DoS，不能只靠密码学    Kerckhoffs 原则：算法的安全性应只依赖于密钥的保密，而不是算法的保...</div></div></div></a><a class="pagination-related" href="/2025/12/13/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%AE%89%E5%85%A8-%E6%9D%83%E9%99%90%E9%9A%94%E7%A6%BB%E4%B8%8E%E5%AE%B9%E5%99%A8/" title="操作系统安全：权限、隔离与容器"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-13</div><div class="info-item-2">操作系统安全：权限、隔离与容器</div></div><div class="info-2"><div class="info-item-1">操作系统是应用程序、数据和硬件之间的边界。几乎所有安全机制最终都要落到操作系统：谁能读写哪个文件、哪个进程能访问哪块内存、容器能不能看到宿主机的进程、一个服务被攻破后还能走多远。理解操作系统的权限模型和隔离机制，是学习二进制安全、容器安全、云安全和应急响应共同的基础。  本文的命令和示例用于本地实验、CTF 和授权环境。修改内核参数、权限和容器配置前，请确认影响范围并做好回滚准备。  一、安全模型：先定义“谁可以对什么做什么” 操作系统的访问控制可以用“主体（Subject）—客体（Object）—操作（Operation）”描述：  主体：进程、线程、用户、服务账号； 客体：文件、目录、内存页、设备、套接字、IPC 对象； 操作：读、写、执行、创建、删除、绑定端口、加载模块等。  常见模型：    模型 核心思想 典型实现     DAC（自主访问控制） 对象所有者决定权限 Linux 文件权限、Windows ACL   MAC（强制访问控制） 系统策略决定，普通用户不能绕过 SELinux、AppArmor、Windows Mandatory Integrity Contr...</div></div></div></a><a class="pagination-related" href="/2025/01/16/crypto-study/" title="Crypto 学习笔记：传统密码与 RSA 题解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-01-16</div><div class="info-item-2">Crypto 学习笔记：传统密码与 RSA 题解</div></div><div class="info-2"><div class="info-item-1"> 原稿部分截图未迁移，本文以文字保留题解。  NSSCTF平台 [SWPUCTF 2021 新生赛]traditional（八卦→二进制→ASCII） 【题目】 西方的二进制数学的发明者莱布尼茨，从中国的八卦图当中受到启发，演绎并推论出了数学矩阵，最后创造的二进制数学。二进制数学的诞生为计算机的发明奠定了理论基础。而计算机现在改变了我们整个世界，改变了我们生活，而他的源头却是来自于八卦图。现在，给你一组由八卦图方位组成的密文，你能破解出其中的含义吗？ 震坤艮 震艮震 坤巽坤 坤巽震 震巽兑 震艮震 震离艮 震离艮 【题解】 按本题采用的约定，把每个卦从上到下的三爻依次写成三位二进制：阳爻记 1，阴爻记 0。对应关系为：乾=111、兑=011、离=101、震=001、巽=110、坎=010、艮=100、坤=000。 《太平御览》：“伏羲坐于方坛之上，听八风之气，乃画八卦。”以“—”为阳，以“–”为阴，组成八卦：乾为天，坤为地，震为雷，巽为风，坎为水，艮为山、离为火，兑为泽，以类万物之情。 然后翻译一下：震坤艮 震艮震 坤巽坤 坤巽震 震巽兑 震艮震 震离艮 震离艮 得到：00100...</div></div></div></a><a class="pagination-related" href="/2026/06/20/%E6%81%B6%E6%84%8F%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90-PE%E4%B8%8EELF%E8%A1%8C%E4%B8%BA%E5%88%86%E6%9E%90/" title="恶意代码分析：PE&#x2F;ELF、行为分析与 YARA"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-06-20</div><div class="info-item-2">恶意代码分析：PE&#x2F;ELF、行为分析与 YARA</div></div><div class="info-2"><div class="info-item-1">恶意代码分析（Malware Analysis）的目标，是回答三个问题：这段代码做什么、它如何传播和持久化、它留下了哪些可检测的证据。它既要用静态分析看文件结构和代码，也要用动态分析观察进程、文件、注册表和网络行为。对网络安全专业的学生来说，恶意代码分析是逆向工程、操作系统、网络协议和应急响应的综合应用。  恶意样本必须在隔离环境（专用虚拟机、沙箱、受控网络）中分析，不要在自己的主机、公司网络或个人账号环境中运行。分析前确认样本来源、授权范围和证据保存要求。  一、分析前的安全准备 1.1 隔离环境 推荐的结构： 12345分析主机（不运行样本）   └── 虚拟化平台         ├── Windows 分析虚拟机（快照、无敏感数据）         ├── Linux 分析虚拟机         └── 受控网络（INetSim / FakeNet / 仅主机网络） 注意事项：  使用独立虚拟机，保留干净快照，分析后回滚； 禁用共享文件夹、共享剪贴板、拖放、USB 直通； 不要登录个人邮箱、IM、浏览器账号或放置真实凭据； 网络分析可用 INetSim、FakeNet 等...</div></div></div></a><a class="pagination-related" href="/2025/07/05/%E4%BA%8C%E8%BF%9B%E5%88%B6%E6%BC%8F%E6%B4%9E%E5%9F%BA%E7%A1%80-%E6%A0%88%E6%BA%A2%E5%87%BAROP%E4%B8%8E%E9%98%B2%E6%8A%A4%E6%9C%BA%E5%88%B6/" title="二进制漏洞基础：栈溢出、ROP 与防护机制"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-07-05</div><div class="info-item-2">二进制漏洞基础：栈溢出、ROP 与防护机制</div></div><div class="info-2"><div class="info-item-1">二进制漏洞是网络空间安全专业中最贴近底层的方向之一。它要求同时理解 C 内存模型、x86-64 调用约定、链接与加载、操作系统保护机制，以及程序在异常输入下的真实行为。栈溢出是最经典的入门题型，但现代防护早已不是“覆盖返回地址就能拿 shell”那么简单。  本文中的代码、地址和利用模板仅用于本地靶场、CTF 和已获授权的安全测试。请勿将技术用于未授权的系统或真实业务。  一、程序的内存布局 一个典型的 Linux x86-64 进程在内存中包含： 1234567891011121314151617高地址┌──────────────────────────┐│ 内核空间（用户态不可访问）│├──────────────────────────┤│ 环境变量、命令行参数      │├──────────────────────────┤│ 栈（stack）               │ ← 向低地址增长├──────────────────────────┤│ 共享库、mmap 映射         │├──────────────────────────┤│ 堆（heap）...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Astronomia001</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">一、为什么需要公钥密码</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">二、RSA：大整数分解的困难性</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.1 密钥生成</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.2 一个只能用于教学的小例子</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.3 加密与签名</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.4 常见 RSA 风险</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">三、Diffie-Hellman 与椭圆曲线</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.1 Diffie-Hellman</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">3.2 ECC 与 ECDH</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">四、数字签名</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.1 签名解决什么问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.2 ECDSA 与 Ed25519</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.3 PKI 与证书</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">五、后量子密码：为什么现在就要关注</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">六、实际使用建议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">OpenSSL 命令示例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">七、CTF 与理论学习的对应</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">八、检查清单</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E6%BC%8F%E6%B4%9E%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="文件上传漏洞（更新中）">文件上传漏洞（更新中）</a><time datetime="2026-12-28T05:01:00.000Z" title="发表于 2026-12-28 13:01:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8-%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5%E6%95%B0%E6%8D%AE%E6%8A%95%E6%AF%92%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="大模型安全：提示注入、数据投毒与防护">大模型安全：提示注入、数据投毒与防护</a><time datetime="2026-12-20T02:00:00.000Z" title="发表于 2026-12-20 10:00:00">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/09/05/%E4%BA%91%E5%8E%9F%E7%94%9F%E5%AE%89%E5%85%A8-Kubernetes%E6%94%BB%E5%87%BB%E9%9D%A2%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="云原生安全：Kubernetes 攻击面与防护">云原生安全：Kubernetes 攻击面与防护</a><time datetime="2026-09-05T02:00:00.000Z" title="发表于 2026-09-05 10:00:00">2026-09-05</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/ops/checklist/" title="运维工程师基础知识清单（2026 版）">运维工程师基础知识清单（2026 版）</a><time datetime="2026-08-08T01:00:00.000Z" title="发表于 2026-08-08 09:00:00">2026-08-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/20/%E6%81%B6%E6%84%8F%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90-PE%E4%B8%8EELF%E8%A1%8C%E4%B8%BA%E5%88%86%E6%9E%90/" title="恶意代码分析：PE/ELF、行为分析与 YARA">恶意代码分析：PE/ELF、行为分析与 YARA</a><time datetime="2026-06-20T02:00:00.000Z" title="发表于 2026-06-20 10:00:00">2026-06-20</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/top_img.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By Astronomia001</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>

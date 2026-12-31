@@ -1,0 +1,410 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查 | 承吾之志 战至顶峰</title><meta name="author" content="Astronomia001"><meta name="copyright" content="Astronomia001"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="Kubernetes 把“部署一个应用”变成了“描述期望状态，让控制器不断把实际状态拉回来”。这带来了弹性、滚动发布和自愈，也带来了新的复杂度：故障可能出在容器、Pod、Service、CNI、存储、控制面，甚至 etcd 的磁盘延迟上。 本文以 kubeadm 搭建自建集群为例，梳理部署准备、日常巡检、常见资源和故障处理。生产环境也可以选择托管 Kubernetes；自建集群更能帮助理解各组件之">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查">
+<meta property="og:url" content="http://astronomia001.github.io/2025/04/20/Kubernetes%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4/index.html">
+<meta property="og:site_name" content="承吾之志 战至顶峰">
+<meta property="og:description" content="Kubernetes 把“部署一个应用”变成了“描述期望状态，让控制器不断把实际状态拉回来”。这带来了弹性、滚动发布和自愈，也带来了新的复杂度：故障可能出在容器、Pod、Service、CNI、存储、控制面，甚至 etcd 的磁盘延迟上。 本文以 kubeadm 搭建自建集群为例，梳理部署准备、日常巡检、常见资源和故障处理。生产环境也可以选择托管 Kubernetes；自建集群更能帮助理解各组件之">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="http://astronomia001.github.io/img/konami2026ending.jpg">
+<meta property="article:published_time" content="2025-04-20T01:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T01:44:29.956Z">
+<meta property="article:author" content="Astronomia001">
+<meta property="article:tag" content="运维">
+<meta property="article:tag" content="Kubernetes">
+<meta property="article:tag" content="容器">
+<meta property="article:tag" content="云原生">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://astronomia001.github.io/img/konami2026ending.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查",
+  "url": "http://astronomia001.github.io/2025/04/20/Kubernetes%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4/",
+  "image": "http://astronomia001.github.io/img/konami2026ending.jpg",
+  "datePublished": "2025-04-20T01:30:00.000Z",
+  "dateModified": "2026-12-31T01:44:29.956Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "Astronomia001",
+      "url": "http://Astronomia001.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.ico"><link rel="canonical" href="http://astronomia001.github.io/2025/04/20/Kubernetes%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":true,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><!-- hexo injector head_end start -->
+<link rel="stylesheet" href="/lib/katex/katex.min.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 6.3.0"></head><body><div class="bg-animation" id="web_bg" style="background-image: url(/img/background.png);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/top_img.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/konami2026ending.jpg" alt="Logo"><span class="site-name">承吾之志 战至顶峰</span></a><a class="nav-page-title" href="/"><span class="site-name">Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 时间轴</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/categories/%E7%BD%91%E7%BB%9C%E7%A9%BA%E9%97%B4%E5%AE%89%E5%85%A8/"><i class="fa-fw fas fa-shield-alt"></i><span> 安全笔记</span></a></div><div class="menus_item"><a class="site-page" href="/ops/checklist/"><i class="fa-fw fas fa-clipboard-list"></i><span> 运维清单</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">Kubernetes 集群部署与日常运维：从 kubeadm 到故障排查</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2025-04-20T01:30:00.000Z" title="发表于 2025-04-20 09:30:00">2025-04-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T01:44:29.956Z" title="更新于 2026-12-31 09:44:29">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E8%BF%90%E7%BB%B4/">运维</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>Kubernetes 把“部署一个应用”变成了“描述期望状态，让控制器不断把实际状态拉回来”。这带来了弹性、滚动发布和自愈，也带来了新的复杂度：故障可能出在容器、Pod、Service、CNI、存储、控制面，甚至 etcd 的磁盘延迟上。</p>
+<p>本文以 <code>kubeadm</code> 搭建自建集群为例，梳理部署准备、日常巡检、常见资源和故障处理。生产环境也可以选择托管 Kubernetes；自建集群更能帮助理解各组件之间的关系。</p>
+<blockquote>
+<p>文中以 Kubernetes 1.31 左右的版本作为命令示例，不同版本的参数、弃用项和小版本升级路径请以对应版本文档为准。集群操作前先备份 etcd，涉及节点的操作先在测试环境演练。</p>
+</blockquote>
+<h2><span id="一-先理解集群组成">一、先理解集群组成</span></h2>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">              ┌─────────────────────────────────────────┐</span><br><span class="line">  用户 / CI ──▶│ LB → Ingress Controller → Service → Pod │</span><br><span class="line">              └─────────────────────────────────────────┘</span><br><span class="line">控制面：kube-apiserver、etcd、kube-scheduler、kube-controller-manager</span><br><span class="line">工作节点：kubelet、容器运行时（containerd）、CNI、kube-proxy 或 eBPF 数据面</span><br><span class="line">附加组件：CoreDNS、Ingress Controller、metrics-server、日志/监控 Agent</span><br></pre></td></tr></table></figure>
+<ul>
+<li><strong>kube-apiserver</strong>：所有资源的统一入口，认证、授权、准入和持久化都经过它；</li>
+<li><strong>etcd</strong>：保存集群状态，默认部署在控制面节点上。<strong>etcd 的可用性和数据安全就是集群的底线</strong>；</li>
+<li><strong>kube-scheduler</strong>：根据资源、污点、亲和性等把 Pod 调度到节点；</li>
+<li><strong>kube-controller-manager</strong>：运行 Deployment、Node、Job 等控制器；</li>
+<li><strong>kubelet</strong>：节点上的“管家”，负责让 Pod 按期望运行；</li>
+<li><strong>CNI / kube-proxy / eBPF</strong>：负责 Pod 网络、Service 负载均衡和网络策略。</li>
+</ul>
+<p>高可用部署通常需要多个控制面节点（etcd 成员数一般为奇数，如 3 或 5）、一个可切换的 API Server 负载入口，以及相互隔离的故障域。单个控制面节点适合学习和测试，不适合承载关键生产业务。</p>
+<h2><span id="二-部署前的系统准备">二、部署前的系统准备</span></h2>
+<h3><span id="21-主机与时间">2.1 主机与时间</span></h3>
+<ul>
+<li>每台节点设置唯一 hostname，并保证主机名解析正确；</li>
+<li>所有节点时间同步（chrony/systemd-timesyncd 等），否则证书校验、日志排序和 etcd 一致性都可能出问题；</li>
+<li>规划好节点网段、Pod 网段、Service 网段，避免相互重叠；</li>
+<li>控制面 API 入口最好使用域名或固定 VIP，而不是写死某一台机器 IP。</li>
+</ul>
+<h3><span id="22-内核与容器运行时">2.2 内核与容器运行时</span></h3>
+<p>以使用 containerd 的标准 kubeadm 部署为例，通常需要：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 加载内核模块</span></span><br><span class="line">modprobe overlay</span><br><span class="line">modprobe br_netfilter</span><br><span class="line"></span><br><span class="line"><span class="built_in">cat</span> &gt;/etc/modules-load.d/k8s.conf &lt;&lt;<span class="string">&#x27;EOF&#x27;</span></span><br><span class="line">overlay</span><br><span class="line">br_netfilter</span><br><span class="line">EOF</span><br><span class="line"></span><br><span class="line"><span class="built_in">cat</span> &gt;/etc/sysctl.d/k8s.conf &lt;&lt;<span class="string">&#x27;EOF&#x27;</span></span><br><span class="line">net.bridge.bridge-nf-call-iptables  = 1</span><br><span class="line">net.bridge.bridge-nf-call-ip6tables = 1</span><br><span class="line">net.ipv4.ip_forward                 = 1</span><br><span class="line">EOF</span><br><span class="line"></span><br><span class="line">sysctl --system</span><br></pre></td></tr></table></figure>
+<ul>
+<li>传统 kubeadm 部署通常关闭 swap，并注释 <code>/etc/fstab</code> 中的交换分区；若使用支持 swap 的版本和配置，按官方文档显式开启，不要让 kubelet 在不知情的情况下启动失败；</li>
+<li>安装 containerd 时，cgroup driver 建议与 kubelet 一致（常见为 systemd），配置后重启运行时；</li>
+<li>防火墙需要放行 API Server（6443）、kubelet（10250）、etcd（2379/2380，仅控制面之间）、调度器/控制器指标端口、CNI 所需端口及 NodePort 范围。<strong>不要为了省事直接关闭生产环境的防火墙</strong>；</li>
+<li>确保节点有足够的磁盘空间，etcd 使用低延迟的本地磁盘，镜像和容器日志目录有监控。</li>
+</ul>
+<h3><span id="23-安装-kubeadm-kubelet-kubectl">2.3 安装 kubeadm、kubelet、kubectl</span></h3>
+<p>三者在同一节点上应使用同一版本（kubectl 可略高或略低一个小版本，但建议一致），并通过发行版仓库或官方文档安装。安装后：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">kubeadm version</span><br><span class="line">kubelet --version</span><br><span class="line">systemctl <span class="built_in">enable</span> --now containerd</span><br><span class="line">systemctl <span class="built_in">enable</span> kubelet</span><br></pre></td></tr></table></figure>
+<p><code>kubelet</code> 在 <code>kubeadm init</code> 之前启动失败通常是正常的，初始化会写入配置。</p>
+<h2><span id="三-用-kubeadm-初始化集群">三、用 kubeadm 初始化集群</span></h2>
+<p>以下命令中的 IP、网段和版本仅为示例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">kubeadm init \</span><br><span class="line">  --control-plane-endpoint <span class="string">&quot;k8s-api.example.internal:6443&quot;</span> \</span><br><span class="line">  --apiserver-advertise-address 10.0.0.10 \</span><br><span class="line">  --pod-network-cidr 10.244.0.0/16 \</span><br><span class="line">  --kubernetes-version v1.31.0</span><br></pre></td></tr></table></figure>
+<p>注意：</p>
+<ul>
+<li><code>--control-plane-endpoint</code> 用于多控制面/负载均衡场景，条目要能解析到 API 入口；</li>
+<li>Pod 网段要与随后安装的 CNI 插件配置一致；</li>
+<li>初始化前先阅读 preflight 输出，确认内核模块、端口、swap、容器运行时检查通过；</li>
+<li><strong>CNI（Calico、Cilium、Flannel 等）必须安装并匹配网段</strong>，否则节点 NotReady、Pod 无法通信。</li>
+</ul>
+<p>初始化完成后按输出配置 kubeconfig：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p <span class="variable">$HOME</span>/.kube</span><br><span class="line"><span class="built_in">cp</span> -i /etc/kubernetes/admin.conf <span class="variable">$HOME</span>/.kube/config</span><br><span class="line"><span class="built_in">chown</span> $(<span class="built_in">id</span> -u):$(<span class="built_in">id</span> -g) <span class="variable">$HOME</span>/.kube/config</span><br></pre></td></tr></table></figure>
+<p>验证：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">kubectl get nodes -o wide</span><br><span class="line">kubectl get pods -n kube-system -o wide</span><br><span class="line">kubectl get --raw=<span class="string">&#x27;/readyz?verbose&#x27;</span></span><br></pre></td></tr></table></figure>
+<p>加入工作节点或控制面节点：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在控制面生成新的 join 命令</span></span><br><span class="line">kubeadm token create --print-join-command</span><br><span class="line"></span><br><span class="line"><span class="comment"># 工作节点加入（示例）</span></span><br><span class="line">kubeadm <span class="built_in">join</span> k8s-api.example.internal:6443 --token &lt;token&gt; \</span><br><span class="line">  --discovery-token-ca-cert-hash sha256:&lt;<span class="built_in">hash</span>&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 增加控制面节点（示例，需配合 --control-plane 和证书 key）</span></span><br><span class="line">kubeadm <span class="built_in">join</span> k8s-api.example.internal:6443 --token &lt;token&gt; \</span><br><span class="line">  --discovery-token-ca-cert-hash sha256:&lt;<span class="built_in">hash</span>&gt; \</span><br><span class="line">  --control-plane --certificate-key &lt;certificate-key&gt;</span><br></pre></td></tr></table></figure>
+<p>join token 和 certificate key 属于敏感凭据，不要提交到代码仓库或公开聊天。</p>
+<h2><span id="四-etcd-备份与证书">四、etcd 备份与证书</span></h2>
+<h3><span id="41-etcd-快照">4.1 etcd 快照</span></h3>
+<p>kubeadm 默认把 etcd 证书放在 <code>/etc/kubernetes/pki/etcd/</code>。在控制面节点执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p /var/backups/etcd</span><br><span class="line"></span><br><span class="line">ETCDCTL_API=3 etcdctl \</span><br><span class="line">  --endpoints=https://127.0.0.1:2379 \</span><br><span class="line">  --cacert=/etc/kubernetes/pki/etcd/ca.crt \</span><br><span class="line">  --cert=/etc/kubernetes/pki/etcd/server.crt \</span><br><span class="line">  --key=/etc/kubernetes/pki/etcd/server.key \</span><br><span class="line">  snapshot save /var/backups/etcd/etcd-$(<span class="built_in">date</span> +%Y%m%d-%H%M%S).db</span><br><span class="line"></span><br><span class="line">ETCDCTL_API=3 etcdctl snapshot status /var/backups/etcd/etcd-&lt;时间&gt;.db</span><br></pre></td></tr></table></figure>
+<p>备份要定期复制到异地，并设置告警和保留策略。<strong>没验证过恢复的备份不算可靠备份</strong>。恢复是集群级操作，应在测试集群演练，严格按所用版本的官方流程停止相关组件、恢复数据并启动。不要对正在运行的 etcd 数据目录直接覆盖。</p>
+<h3><span id="42-证书和集群升级">4.2 证书和集群升级</span></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">kubeadm certs check-expiration</span><br></pre></td></tr></table></figure>
+<p>证书过期会导致 apiserver、etcd 或 kubelet 通信失败，建议纳入监控。<code>kubeadm certs renew</code> 可以续期控制面证书，但要让对应组件重新加载证书，具体操作以版本文档为准。</p>
+<p>升级 Kubernetes 时：</p>
+<ol>
+<li>先备份 etcd，阅读 Release Notes 和弃用 API 列表；</li>
+<li>检查版本偏差，控制面和 kubelet 不能随意跨多个小版本；</li>
+<li>按官方顺序升级控制面、kubelet/kubectl，再逐台处理工作节点；</li>
+<li>每台节点执行 <code>kubectl drain</code>，升级并重启后 <code>kubectl uncordon</code>，确认节点 Ready、Pod 正常；</li>
+<li>升级前在测试集群验证工作负载和 CRD/Ingress 控制器兼容性。</li>
+</ol>
+<h2><span id="五-日常巡检">五、日常巡检</span></h2>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 节点状态、角色、版本和 IP</span></span><br><span class="line">kubectl get nodes -o wide</span><br><span class="line"></span><br><span class="line"><span class="comment"># 非 Running/Completed 的 Pod</span></span><br><span class="line">kubectl get pods -A | awk <span class="string">&#x27;NR==1 || ($4!=&quot;Running&quot; &amp;&amp; $4!=&quot;Completed&quot;)&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 最近事件</span></span><br><span class="line">kubectl get events -A --sort-by=.lastTimestamp | <span class="built_in">tail</span> -n 50</span><br><span class="line"></span><br><span class="line"><span class="comment"># 节点和 Pod 资源使用（需安装 metrics-server）</span></span><br><span class="line">kubectl top nodes</span><br><span class="line">kubectl top pods -A --sort-by=memory | <span class="built_in">head</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># API Server 健康检查（在控制面或能访问 API 的机器）</span></span><br><span class="line">kubectl get --raw=<span class="string">&#x27;/readyz?verbose&#x27;</span></span><br><span class="line">kubectl get --raw=<span class="string">&#x27;/livez?verbose&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 证书有效期</span></span><br><span class="line">kubeadm certs check-expiration</span><br></pre></td></tr></table></figure>
+<p>日常要重点看：</p>
+<ul>
+<li><strong>节点 Conditions</strong>：<code>Ready</code>、<code>DiskPressure</code>、<code>MemoryPressure</code>、<code>PIDPressure</code>。可用 <code>kubectl describe node &lt;node&gt;</code> 查看；</li>
+<li><strong>控制面</strong>：API 延迟、etcd leader 变化、etcd DB 大小、磁盘 fsync 延迟、证书有效期；</li>
+<li><strong>Pod 状态</strong>：Pending、CrashLoopBackOff、OOMKilled、Evicted、ImagePullBackOff；</li>
+<li><strong>容量</strong>：节点可分配资源、磁盘、镜像缓存、日志目录；</li>
+<li><strong>事件</strong>：扩容失败、镜像拉取失败、探针失败、调度失败通常会出现在 events 里；</li>
+<li><strong>网络与存储</strong>：CoreDNS、CNI、Ingress、PVC/StorageClass 的健康度。</li>
+</ul>
+<h2><span id="六-工作负载运维">六、工作负载运维</span></h2>
+<h3><span id="61-一个可靠的-deployment-示例">6.1 一个可靠的 Deployment 示例</span></h3>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">apiVersion:</span> <span class="string">apps/v1</span></span><br><span class="line"><span class="attr">kind:</span> <span class="string">Deployment</span></span><br><span class="line"><span class="attr">metadata:</span></span><br><span class="line">  <span class="attr">name:</span> <span class="string">api</span></span><br><span class="line">  <span class="attr">namespace:</span> <span class="string">demo</span></span><br><span class="line"><span class="attr">spec:</span></span><br><span class="line">  <span class="attr">replicas:</span> <span class="number">3</span></span><br><span class="line">  <span class="attr">strategy:</span></span><br><span class="line">    <span class="attr">rollingUpdate:</span></span><br><span class="line">      <span class="attr">maxSurge:</span> <span class="number">1</span></span><br><span class="line">      <span class="attr">maxUnavailable:</span> <span class="number">0</span></span><br><span class="line">  <span class="attr">selector:</span></span><br><span class="line">    <span class="attr">matchLabels:</span></span><br><span class="line">      <span class="attr">app:</span> <span class="string">api</span></span><br><span class="line">  <span class="attr">template:</span></span><br><span class="line">    <span class="attr">metadata:</span></span><br><span class="line">      <span class="attr">labels:</span></span><br><span class="line">        <span class="attr">app:</span> <span class="string">api</span></span><br><span class="line">    <span class="attr">spec:</span></span><br><span class="line">      <span class="attr">containers:</span></span><br><span class="line">        <span class="bullet">-</span> <span class="attr">name:</span> <span class="string">api</span></span><br><span class="line">          <span class="attr">image:</span> <span class="string">registry.example.com/demo/api:1.2.3</span></span><br><span class="line">          <span class="attr">ports:</span></span><br><span class="line">            <span class="bullet">-</span> <span class="attr">containerPort:</span> <span class="number">8080</span></span><br><span class="line">          <span class="attr">resources:</span></span><br><span class="line">            <span class="attr">requests:</span></span><br><span class="line">              <span class="attr">cpu:</span> <span class="string">100m</span></span><br><span class="line">              <span class="attr">memory:</span> <span class="string">128Mi</span></span><br><span class="line">            <span class="attr">limits:</span></span><br><span class="line">              <span class="attr">cpu:</span> <span class="string">500m</span></span><br><span class="line">              <span class="attr">memory:</span> <span class="string">256Mi</span></span><br><span class="line">          <span class="attr">readinessProbe:</span></span><br><span class="line">            <span class="attr">httpGet:</span></span><br><span class="line">              <span class="attr">path:</span> <span class="string">/healthz</span></span><br><span class="line">              <span class="attr">port:</span> <span class="number">8080</span></span><br><span class="line">            <span class="attr">initialDelaySeconds:</span> <span class="number">5</span></span><br><span class="line">            <span class="attr">periodSeconds:</span> <span class="number">10</span></span><br><span class="line">          <span class="attr">livenessProbe:</span></span><br><span class="line">            <span class="attr">httpGet:</span></span><br><span class="line">              <span class="attr">path:</span> <span class="string">/livez</span></span><br><span class="line">              <span class="attr">port:</span> <span class="number">8080</span></span><br><span class="line">            <span class="attr">initialDelaySeconds:</span> <span class="number">15</span></span><br><span class="line">            <span class="attr">periodSeconds:</span> <span class="number">20</span></span><br></pre></td></tr></table></figure>
+<p>这份示例体现了几个运维要点：</p>
+<ul>
+<li><code>requests</code> 影响调度和资源配额，<code>limits</code> 影响 CPU 限流和内存 OOM；</li>
+<li><strong>readinessProbe 决定是否接入流量</strong>，失败时 Pod 仍然存在但 Service 不会把流量转给它；</li>
+<li><strong>livenessProbe 决定是否重启容器</strong>，不要把它和慢启动探针混为一谈；启动很慢的服务可增加 <code>startupProbe</code>；</li>
+<li><code>maxUnavailable: 0</code> 让滚动更新尽量不影响可用副本，但要配合足够的副本和 PDB；</li>
+<li>生产镜像使用明确的版本或 digest，不建议使用 <code>latest</code>；</li>
+<li>应用应把临时数据写到非持久化路径或外部存储，并正确处理 SIGTERM 优雅退出。</li>
+</ul>
+<h3><span id="62-常见-pod-状态">6.2 常见 Pod 状态</span></h3>
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>常见原因</th>
+<th>排查命令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pending</td>
+<td>资源不足、污点/亲和性不满足、PVC 未绑定、配额限制</td>
+<td><code>kubectl describe pod</code>、<code>kubectl get events</code>、<code>kubectl get pvc</code></td>
+</tr>
+<tr>
+<td>ImagePullBackOff / ErrImagePull</td>
+<td>镜像名/标签错误、仓库认证、网络不通</td>
+<td>看 describe 中的 Events，检查 imagePullSecrets 和仓库可达性</td>
+</tr>
+<tr>
+<td>CrashLoopBackOff</td>
+<td>应用启动即退出、配置/环境变量错误、依赖不可用、探针过严</td>
+<td><code>kubectl logs &lt;pod&gt; --previous</code>、<code>kubectl describe pod</code></td>
+</tr>
+<tr>
+<td>OOMKilled</td>
+<td>超过容器内存限制或应用泄漏</td>
+<td><code>kubectl describe pod</code> 看 Last State，结合 <code>kubectl top</code> 和日志</td>
+</tr>
+<tr>
+<td>Evicted</td>
+<td>节点磁盘或内存压力</td>
+<td><code>kubectl describe pod</code>、节点 Conditions、<code>kubectl get events</code></td>
+</tr>
+<tr>
+<td>Terminating</td>
+<td>优雅退出慢、Finalizer、卷卸载或节点异常</td>
+<td>看 Pod events、应用是否响应 SIGTERM、是否有 finalizer</td>
+</tr>
+<tr>
+<td>CreateContainerConfigError</td>
+<td>ConfigMap/Secret 缺失、引用错误</td>
+<td><code>kubectl describe pod</code> 的事件和卷挂载信息</td>
+</tr>
+<tr>
+<td>Succeeded / Completed</td>
+<td>Job 正常结束</td>
+<td>核对 Job 规则，不应按失败处理</td>
+</tr>
+</tbody>
+</table>
+<h3><span id="63-常用排障命令">6.3 常用排障命令</span></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">kubectl describe pod -n demo api-xxxxx</span><br><span class="line">kubectl logs -n demo api-xxxxx --previous</span><br><span class="line">kubectl logs -n demo deploy/api --<span class="built_in">tail</span>=100</span><br><span class="line">kubectl <span class="built_in">exec</span> -n demo -it api-xxxxx -- sh</span><br><span class="line">kubectl debug -n demo -it api-xxxxx --image=busybox:1.36 --target=api</span><br><span class="line">kubectl port-forward -n demo svc/api 8080:80</span><br><span class="line">kubectl get events -n demo --sort-by=.lastTimestamp</span><br><span class="line">kubectl get endpointslices -n demo</span><br></pre></td></tr></table></figure>
+<ul>
+<li><code>kubectl logs --previous</code> 查看上一次容器实例的日志，是排查 CrashLoopBackOff 的关键；</li>
+<li><code>kubectl debug</code> 可以附加临时调试容器，避免改业务镜像；</li>
+<li><code>kubectl exec</code> 只能证明“容器内能执行命令”，不能代替从 Service、Ingress 路径验证；</li>
+<li><code>kubectl get endpointslices</code>（或兼容的 <code>kubectl get endpoints</code>）检查 Service 是否真的有关联的后端 Pod。</li>
+</ul>
+<h3><span id="64-service-ingress-与-dns">6.4 Service、Ingress 与 DNS</span></h3>
+<p>Service 没有后端时，先检查：</p>
+<ol>
+<li><code>selector</code> 是否与 Pod 标签匹配；</li>
+<li>Pod 的 readinessProbe 是否通过；</li>
+<li><code>targetPort</code>、<code>containerPort</code> 和命名端口是否一致；</li>
+<li>EndpointSlice 是否生成；</li>
+<li>NetworkPolicy 或 CNI 策略是否拦截。</li>
+</ol>
+<p>Ingress 返回 502/503 时，进一步检查 Ingress Controller 日志、Service 端口、后端 Pod、网络策略和 TLS 配置。DNS 解析失败时，先确认 CoreDNS Pod 状态和服务是否存在，再检查 Pod 的 <code>/etc/resolv.conf</code> 与 NetworkPolicy。不要在没确认问题层级前反复重启 CoreDNS。</p>
+<h3><span id="65-节点维护与-pod-驱逐">6.5 节点维护与 Pod 驱逐</span></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 停止调度新 Pod</span></span><br><span class="line">kubectl cordon &lt;node&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 驱逐 Pod（会删除 emptyDir 数据；DaemonSet 由控制器管理）</span></span><br><span class="line">kubectl drain &lt;node&gt; --ignore-daemonsets --delete-emptydir-data</span><br><span class="line"></span><br><span class="line"><span class="comment"># 维护完成后恢复调度</span></span><br><span class="line">kubectl uncordon &lt;node&gt;</span><br></pre></td></tr></table></figure>
+<p><code>drain</code> 对 Pod 使用 Eviction API，会遵守 PodDisruptionBudget。因此单副本服务、没有 PDB 保护的服务可能在驱逐时短暂不可用。生产维护要确认：</p>
+<ul>
+<li>关键 Deployment 至少 2 个副本，且分布在不同节点；</li>
+<li>StatefulSet 有主从/副本恢复流程；</li>
+<li>PDB 不会把维护卡死，也不会保护过度；</li>
+<li>节点上的本地存储、DaemonSet、GPU 等特殊资源有替换方案。</li>
+</ul>
+<h3><span id="66-发布与回滚">6.6 发布与回滚</span></h3>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">kubectl -n demo <span class="built_in">set</span> image deployment/api api=registry.example.com/demo/api:1.2.4</span><br><span class="line">kubectl -n demo rollout status deployment/api</span><br><span class="line">kubectl -n demo rollout <span class="built_in">history</span> deployment/api</span><br><span class="line">kubectl -n demo rollout undo deployment/api</span><br></pre></td></tr></table></figure>
+<p>发布前确保 readinessProbe、资源限制和监控就绪；发布后看错误率、延迟、日志和重启次数，而不是只看 Pod 是否 Running。回滚代码通常很快，但<strong>数据库迁移未必能回滚</strong>，所以迁移应设计为向后兼容的 expand-and-contract 流程。</p>
+<h2><span id="七-常见故障速查">七、常见故障速查</span></h2>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>优先检查</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>节点 NotReady</td>
+<td><code>systemctl status kubelet</code>、<code>journalctl -u kubelet</code>、容器运行时、磁盘/内存压力、网络、证书</td>
+</tr>
+<tr>
+<td>Pod 一直 Pending</td>
+<td>资源不足、taints/tolerations、nodeSelector/亲和性、PVC、ResourceQuota、调度器事件</td>
+</tr>
+<tr>
+<td>Pod 崩溃/OOM</td>
+<td>上一次日志、exit code、内存限制、探针、启动命令、配置和依赖</td>
+</tr>
+<tr>
+<td>服务访问失败</td>
+<td>Service selector、EndpointSlice、readiness、端口、NetworkPolicy、Ingress 日志</td>
+</tr>
+<tr>
+<td>CoreDNS 异常</td>
+<td>CoreDNS Pod 日志、kube-system 资源、网络策略、上游 DNS、节点网络</td>
+</tr>
+<tr>
+<td>API 变慢或集群不可写</td>
+<td>etcd 健康、磁盘/IO、证书、控制面资源、API Server 日志</td>
+</tr>
+<tr>
+<td>节点驱逐 Pod</td>
+<td>看节点 Conditions 和 events，查磁盘、内存、PID、日志增长</td>
+</tr>
+<tr>
+<td>Ingress 502/504</td>
+<td>Ingress Controller 日志、Service/Endpoints、后端端口、超时、TLS 和网络策略</td>
+</tr>
+</tbody>
+</table>
+<p>排查时优先看<strong>事件和日志</strong>，再看资源配置，最后才考虑重启组件。控制面组件重启影响面大，非必要不要直接重启 etcd 或 apiserver。</p>
+<h2><span id="八-安全与权限">八、安全与权限</span></h2>
+<ul>
+<li><strong>RBAC 最小权限</strong>：按 namespace 和团队分配角色，避免长期使用 <code>cluster-admin</code>；</li>
+<li>用 <code>kubectl auth can-i --list -n &lt;namespace&gt;</code> 检查当前身份权限；</li>
+<li>不要把 Secret 的 base64 当作加密；Secret 应通过 RBAC、加密存储和外部密钥管理保护；</li>
+<li>使用 Pod Security Admission 限制特权容器、宿主目录、宿主网络等高风险配置，镜像使用非 root、只读根文件系统、最小能力集；</li>
+<li>NetworkPolicy 需要 CNI 支持，不要假设创建了对象就一定生效；</li>
+<li>启用审计日志，关注异常 <code>exec</code>、创建特权 Pod、修改 RBAC 和读取 Secret 的行为；</li>
+<li>镜像仓库、CI 凭据、kubeconfig 都要有轮换和吊销方案。</li>
+</ul>
+<h2><span id="九-检查清单">九、检查清单</span></h2>
+<ul>
+<li>[ ] 知道控制面、etcd、节点和关键附加组件的健康状态；</li>
+<li>[ ] 定期备份 etcd，并验证过恢复流程；</li>
+<li>[ ] 证书有效期、节点压力、磁盘和 Pod 状态有监控；</li>
+<li>[ ] 关键服务有 readiness/liveness、requests/limits 和多副本；</li>
+<li>[ ] 能区分 Pending、CrashLoopBackOff、ImagePullBackOff、OOMKilled 和 Evicted；</li>
+<li>[ ] 会查 events、logs、EndpointSlice 和 Ingress Controller 日志；</li>
+<li>[ ] 节点维护先 cordon/drain，确认 PDB 和副本，再维护；</li>
+<li>[ ] 发布前知道回滚方式，数据库迁移保证向后兼容；</li>
+<li>[ ] 限制了特权容器、Secret 访问和过度授权；</li>
+<li>[ ] 升级前看 Release Notes、备份、测试，不跨多个小版本硬跳。</li>
+</ul>
+<p>Kubernetes 的日常运维，本质上是持续对照“期望状态”和“实际状态”。把资源、事件、日志、探针和容量这几类信息连接起来，很多看似复杂的故障都会落到一个具体的控制器、节点或依赖上。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Astronomia001.github.io">Astronomia001</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://astronomia001.github.io/2025/04/20/Kubernetes%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4/">http://astronomia001.github.io/2025/04/20/Kubernetes%E9%9B%86%E7%BE%A4%E9%83%A8%E7%BD%B2%E4%B8%8E%E6%97%A5%E5%B8%B8%E8%BF%90%E7%BB%B4/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Astronomia001.github.io" target="_blank">承吾之志 战至顶峰</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%BF%90%E7%BB%B4/">运维</a><a class="post-meta__tags" href="/tags/Kubernetes/">Kubernetes</a><a class="post-meta__tags" href="/tags/%E5%AE%B9%E5%99%A8/">容器</a><a class="post-meta__tags" href="/tags/%E4%BA%91%E5%8E%9F%E7%94%9F/">云原生</a></div><div class="post-share"><div class="social-share" data-image="/img/konami2026ending.jpg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2025/05/14/XXE/" title="XXE"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">XXE</div></div><div class="info-2"><div class="info-item-1">前言 XXE（XML External Entity Injection，XML 外部实体注入）是指 XML 解析器在校验或解析用户可控的 XML 时，处理了外部实体声明，从而读取服务器文件、发起服务端请求或造成其他影响。 XML 文档可以使用 DTD（Document Type Definition，文档类型定义）声明实体。实体可以是内部字符串，也可以指向外部资源： 1234&lt;!DOCTYPE root [  &lt;!ENTITY xxe SYSTEM &quot;file:///etc/passwd&quot;&gt;]&gt;&lt;root&gt;&amp;xxe;&lt;/root&gt; 如果 XML 解析器允许加载外部实体，并把解析结果放入应用输出或错误信息中，&amp;xxe; 就可能被替换为服务器上的文件内容。 XXE 的常见影响包括：  读取服务器本地文件； 以服务器身份发起 HTTP 请求，形成 SSRF； 在盲场景下通过外部 DTD 把数据带到攻击者控制的服务器； 解析器错误信息中泄漏文件路径或内容； 通过实体扩展造成拒绝服务； 在特定环境中结合 ...</div></div></div></a><a class="pagination-related" href="/2025/03/08/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95-%E5%AE%89%E5%85%A8%E5%B7%A5%E7%A8%8B%E5%B8%88%E7%9A%84%E5%BA%95%E5%B1%82%E5%B7%A5%E5%85%B7%E7%AE%B1/" title="数据结构与算法：安全工程师的底层工具箱"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">数据结构与算法：安全工程师的底层工具箱</div></div><div class="info-2"><div class="info-item-1">数据结构与算法看起来是编程课的内容，但在安全领域，它们决定了三件事：程序如何使用内存、系统在恶意输入下能否保持性能、以及如何对海量日志和资产做高效分析。栈溢出和 use-after-free 与内存布局有关，HashDoS 与哈希表的最坏情况有关，攻击路径分析和依赖分析离不开图，规则匹配和日志聚合则依赖前缀树、堆和缓存。 本文不罗列所有数据结构，而是从安全工程师的角度，整理最常用、最容易出问题的一批结构。 一、复杂度：不仅要看平均，还要看最坏情况 算法复杂度描述输入规模增长时，时间或空间如何增长。安全场景需要特别关注：  平均复杂度：正常业务数据下表现如何； 最坏复杂度：攻击者能否构造让程序退化的输入； 空间复杂度：递归、缓存、队列是否会无限增长； 对手模型：输入是否由攻击者控制，是否能重复触发。  例如，哈希表平均查找是 O(1)O(1)O(1)，但如果大量键发生碰撞，查找可能退化为 O(n)O(n)O(n)。如果攻击者能控制键，就可能制造“哈希碰撞拒绝服务”（HashDoS）。同样，平衡二叉搜索树是 O(log⁡n)O(\log n)O(logn)，普通二叉搜索树在有序输入下...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/09/05/%E4%BA%91%E5%8E%9F%E7%94%9F%E5%AE%89%E5%85%A8-Kubernetes%E6%94%BB%E5%87%BB%E9%9D%A2%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="云原生安全：Kubernetes 攻击面与防护"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-05</div><div class="info-item-2">云原生安全：Kubernetes 攻击面与防护</div></div><div class="info-2"><div class="info-item-1">云原生安全覆盖的范围比“给容器加一个安全扫描”大得多。它涉及身份与权限、集群控制面、工作负载、网络、存储、镜像供应链、运行时行为、数据与合规。Kubernetes 提供了强大的编排能力，但默认配置并不等于安全配置：一个被配置错误的 ServiceAccount、一个过宽的 RBAC 规则或一个挂载了宿主机目录的 Pod，都可能成为从容器到节点、再到云的跳板。 本文从云安全责任模型出发，梳理 Kubernetes 的主要攻击面和对应的防护措施。  本文用于本地集群、CTF 和授权环境的安全学习。对真实集群做权限测试、漏洞验证或提权操作前，必须获得明确授权。  一、责任共担与身份边界 无论使用公有云托管 Kubernetes 还是自建集群，安全责任都由云厂商和客户共同承担：    层次 云厂商/平台 客户/集群使用者     物理设施、虚拟化 负责 了解合规与隔离边界   云 IAM、网络、存储 提供能力和默认策略 配置最小权限、加密、日志、备份   Kubernetes 控制面 托管集群通常由厂商运维 自建集群需自行保护 API/etcd/证书   工作负载、镜像、配置 通常由客户...</div></div></div></a><a class="pagination-related" href="/2025/10/18/%E7%9B%91%E6%8E%A7%E5%91%8A%E8%AD%A6%E4%BD%93%E7%B3%BBPrometheus-Grafana/" title="监控告警体系：Prometheus、Grafana 与 Alertmanager 实战"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-18</div><div class="info-item-2">监控告警体系：Prometheus、Grafana 与 Alertmanager 实战</div></div><div class="info-2"><div class="info-item-1">监控的目的不是把 CPU、内存、磁盘画成漂亮的曲线，而是回答四个问题：  用户是否受影响？ 哪个服务、哪条链路出了问题？ 问题从什么时候开始，是否与变更相关？ 现在应该做什么，做完怎么确认恢复？  因此，一套可用的监控体系至少要包含：指标（Metrics）、日志（Logs）、链路（Traces）、告警（Alerting）和运行手册（Runbook）。本文以 Prometheus + Grafana + Alertmanager 为主线，整理从指标采集到告警治理的基本做法。 一、先选对观测信号 1.1 四个黄金信号 对用户可见的服务，优先关注：  延迟：请求耗时，尤其是 P95/P99，而不只是平均值； 流量：QPS、并发连接、消息吞吐； 错误：5xx、业务失败、超时、重试； 饱和度：CPU、内存、连接池、线程池、磁盘、队列长度。  对主机和中间件这类资源，可以用 USE 方法：使用率（Utilization）、饱和度（Saturation）、错误（Errors）。对请求型服务，也可以用 RED：Rate、Errors、Duration。 1.2 告警看症状，看板看原因 一个常见的...</div></div></div></a><a class="pagination-related" href="/ops/checklist/" title="运维工程师基础知识清单（2026 版）"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-08-08</div><div class="info-item-2">运维工程师基础知识清单（2026 版）</div></div><div class="info-2"><div class="info-item-1">这份清单面向准备运维、SRE、平台工程或云原生运维岗位的读者，也可以作为在岗自测。它覆盖基础知识和常见生产场景，不追求列出所有商业产品。 使用方式：每项按 0～3 分自评——  0：没接触过； 1：能说出概念，但没动手做过； 2：能独立按文档在测试环境完成并验证； 3：能设计、排障、编写 Runbook 并指导他人。  初级岗位优先把 A～D、F 的基础对象和 H 的基础使用做到 2 分；中级岗位需要在 F～I 中形成一项以上专长，并具备独立排查生产问题的能力；高级岗位则要能对架构、容量、可靠性、安全和成本负责。打勾不是目的，能在项目中拿出证据才有意义。  本文是学习与面试准备清单，不替代官方文档和生产变更规范。所有实验请在本地虚拟机、容器或已获授权的测试环境完成。  一、岗位能力地图    阶段 典型工作 核心能力 自检标准     初级运维 巡检、部署、工单、值班协助 Linux、网络、Shell、常见服务、监控告警 能按 Runbook 独立完成常规操作，能保存现场并升级问题   中级运维 独立负责业务系统、故障处理、发布、优化 中间件、数据库、K8s、自动化、监控告警、C...</div></div></div></a><a class="pagination-related" href="/2024/09/15/%E4%B8%AD%E9%97%B4%E4%BB%B6%E8%BF%90%E7%BB%B4Nginx-Redis-Kafka/" title="中间件运维：Nginx、Redis 与 Kafka 的巡检和故障处理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2024-09-15</div><div class="info-item-2">中间件运维：Nginx、Redis 与 Kafka 的巡检和故障处理</div></div><div class="info-2"><div class="info-item-1">运维工程师每天打交道的“中间件”很多：反向代理、缓存、消息队列、应用服务器。它们的配置和指标各不相同，但排障方法有共通之处：  先确认影响面：是单个实例、单个可用区，还是全部流量异常； 先看监控和日志，再改配置：不要在没留下现场的情况下重启； 每次只改一个变量：改完验证，保留回滚； 配置必须可评审、可备份：nginx -t 这类检查应在变更前执行。  下面以最常见的 Nginx、Redis、Kafka 为例，整理巡检重点和故障处理思路。文中配置为示意，版本差异以官方文档为准。 一、Nginx：反向代理与入口层 1.1 日常检查 12345nginx -t                 # 检查配置语法nginx -T                 # 输出最终生效配置，注意其中可能包含敏感信息systemctl status nginx --no-pagersystemctl reload nginx   # 语法检查通过后再重载ss -lntp | grep -E &#x27;:(80|443)\b&#x27; nginx -T 能确认 include 之后的真实配置，排查...</div></div></div></a><a class="pagination-related" href="/2026/03/14/CI-CD%E4%B8%8E%E7%81%B0%E5%BA%A6%E5%8F%91%E5%B8%83/" title="CI&#x2F;CD 与灰度发布：从代码提交到可回滚"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-03-14</div><div class="info-item-2">CI&#x2F;CD 与灰度发布：从代码提交到可回滚</div></div><div class="info-2"><div class="info-item-1">CI/CD 的目标不只是“点一下按钮能部署”，而是让每一次变更都经过同一条可重复、可审计、可回滚的路径：  代码提交后自动检查、测试、构建； 产出的制品可追溯，环境之间不重新“碰运气构建”； 上线过程能控制影响范围，出现异常能快速回退； 数据库、配置、依赖和权限的变更都在计划内。  下面从流水线设计、制品管理、灰度发布和回滚几个方面整理一套可落地的做法。 一、一条务实的流水线    阶段 做什么 质量门禁     提交 拉取代码、依赖缓存、版本信息 分支保护、代码评审   静态检查 lint、格式、类型检查、Secret 扫描 错误阻断，警告分级   测试 单元测试、集成测试 失败阻断；记录覆盖率趋势而非只看数字   构建 构建镜像/二进制，生成 SBOM 构建环境固定、依赖锁定   安全扫描 依赖、镜像、IaC、许可证 高危漏洞阻断，例外需记录   发布预发 用同一个制品部署测试/预发环境 冒烟测试、接口/端到端测试   生产灰度 小流量、少量实例或按用户分批 指标、日志、业务指标达标   全量发布 逐步扩大流量 观察窗、告警静默、值守   回滚/复盘 回退版本、恢复流量、记录...</div></div></div></a><a class="pagination-related" href="/2025/12/13/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F%E5%AE%89%E5%85%A8-%E6%9D%83%E9%99%90%E9%9A%94%E7%A6%BB%E4%B8%8E%E5%AE%B9%E5%99%A8/" title="操作系统安全：权限、隔离与容器"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-12-13</div><div class="info-item-2">操作系统安全：权限、隔离与容器</div></div><div class="info-2"><div class="info-item-1">操作系统是应用程序、数据和硬件之间的边界。几乎所有安全机制最终都要落到操作系统：谁能读写哪个文件、哪个进程能访问哪块内存、容器能不能看到宿主机的进程、一个服务被攻破后还能走多远。理解操作系统的权限模型和隔离机制，是学习二进制安全、容器安全、云安全和应急响应共同的基础。  本文的命令和示例用于本地实验、CTF 和授权环境。修改内核参数、权限和容器配置前，请确认影响范围并做好回滚准备。  一、安全模型：先定义“谁可以对什么做什么” 操作系统的访问控制可以用“主体（Subject）—客体（Object）—操作（Operation）”描述：  主体：进程、线程、用户、服务账号； 客体：文件、目录、内存页、设备、套接字、IPC 对象； 操作：读、写、执行、创建、删除、绑定端口、加载模块等。  常见模型：    模型 核心思想 典型实现     DAC（自主访问控制） 对象所有者决定权限 Linux 文件权限、Windows ACL   MAC（强制访问控制） 系统策略决定，普通用户不能绕过 SELinux、AppArmor、Windows Mandatory Integrity Contr...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/konami2026ending.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Astronomia001</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">37</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">5</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">一、先理解集群组成</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">二、部署前的系统准备</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.1 主机与时间</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.2 内核与容器运行时</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">2.3 安装 kubeadm、kubelet、kubectl</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">三、用 kubeadm 初始化集群</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">四、etcd 备份与证书</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.1 etcd 快照</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">4.2 证书和集群升级</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">五、日常巡检</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">六、工作负载运维</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.1 一个可靠的 Deployment 示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.2 常见 Pod 状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.3 常用排障命令</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.4 Service、Ingress 与 DNS</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.5 节点维护与 Pod 驱逐</span></a></li><li class="toc-item toc-level-3"><a class="toc-link"><span class="toc-text">6.6 发布与回滚</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">七、常见故障速查</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">八、安全与权限</span></a></li><li class="toc-item toc-level-2"><a class="toc-link"><span class="toc-text">九、检查清单</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E6%96%87%E4%BB%B6%E4%B8%8A%E4%BC%A0%E6%BC%8F%E6%B4%9E%EF%BC%88%E6%9B%B4%E6%96%B0%E4%B8%AD%EF%BC%89/" title="文件上传漏洞（更新中）">文件上传漏洞（更新中）</a><time datetime="2026-12-28T05:01:00.000Z" title="发表于 2026-12-28 13:01:00">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/20/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8-%E6%8F%90%E7%A4%BA%E6%B3%A8%E5%85%A5%E6%95%B0%E6%8D%AE%E6%8A%95%E6%AF%92%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="大模型安全：提示注入、数据投毒与防护">大模型安全：提示注入、数据投毒与防护</a><time datetime="2026-12-20T02:00:00.000Z" title="发表于 2026-12-20 10:00:00">2026-12-20</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/09/05/%E4%BA%91%E5%8E%9F%E7%94%9F%E5%AE%89%E5%85%A8-Kubernetes%E6%94%BB%E5%87%BB%E9%9D%A2%E4%B8%8E%E9%98%B2%E6%8A%A4/" title="云原生安全：Kubernetes 攻击面与防护">云原生安全：Kubernetes 攻击面与防护</a><time datetime="2026-09-05T02:00:00.000Z" title="发表于 2026-09-05 10:00:00">2026-09-05</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/ops/checklist/" title="运维工程师基础知识清单（2026 版）">运维工程师基础知识清单（2026 版）</a><time datetime="2026-08-08T01:00:00.000Z" title="发表于 2026-08-08 09:00:00">2026-08-08</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/06/20/%E6%81%B6%E6%84%8F%E4%BB%A3%E7%A0%81%E5%88%86%E6%9E%90-PE%E4%B8%8EELF%E8%A1%8C%E4%B8%BA%E5%88%86%E6%9E%90/" title="恶意代码分析：PE/ELF、行为分析与 YARA">恶意代码分析：PE/ELF、行为分析与 YARA</a><time datetime="2026-06-20T02:00:00.000Z" title="发表于 2026-06-20 10:00:00">2026-06-20</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/top_img.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2023 - 2026 By Astronomia001</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 6.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
